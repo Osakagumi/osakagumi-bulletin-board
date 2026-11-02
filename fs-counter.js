@@ -57,6 +57,12 @@
      追加の読み取りは発生しない。
    ・ログが OFF の間は、これらの行も一切送らない（従来どおり）。
 
+   【2026年11月2日 v3.8：無操作からの再開の二重計上を修正】
+   ・v3.7では、再開1回につき「★再接続推定 (再開)…」（再課金の上限）と「★初回全件推定」（購読の最初の配信の推定）の両方が加わり、
+     約2倍に数えていた（11/2 10:39・11:06：ログ約34〜35件に対し、コンソールの実測は約17〜18件）。
+   ・再開した購読の「最初の配信」は、初回全件推定に加えない（再開の分は「復帰」行と「★再接続推定 (再開)」で数える）。
+     温（30分未満）の再開は、従来どおり推定に加えない。
+
    【2026年10月30日 v3.7：無操作からの「再開」で課金される読み取りを、ログで説明できるようにする（観測のみ・挙動は変えない）】
    ・10/30のログとコンソールの突き合わせで、読み取りのスパイクは「無操作30分で解除した購読の再開」と時刻が一致した
      （14:25・14:35・14:40・14:50・15:38・15:40）。従来のログは、この再開で再課金される分を数えていなかった。
@@ -120,7 +126,7 @@
    ・修正1：ログON判定が届く前に来る「起動直後のlisten行」が失われていた → 判定が届くまで保留し、ONなら送る。
    ・修正2：__fs.reset() が logPrev を消さないため、ログに負の差分行が出た → logPrev も初期化する。
    ========================================================= */
-const FS_COUNTER_VERSION = "v3.7 2026-10-30";
+const FS_COUNTER_VERSION = "v3.8 2026-11-02";
 import * as FS from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 export * from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -353,11 +359,13 @@ function makeCb(label, orig, ref, lid){
       // v3.3: 購読の最初の配信（キャッシュ由来でも）で、全件(size)−実測(srvN) を1回だけ推定する
       if(ent0 && !ent0.initDone){
         ent0.initDone = true;
+        const fromResume = !!ent0.fromResume;   // v3.8: 無操作からの再開による張り直し（二重計上を避ける）
+        ent0.fromResume = false;
         try{
           const size0 = (typeof snap.docChanges === "function") ? snap.size : (snap.exists() ? 1 : 0);
           const ex = Math.max(0, size0 - srvN);
           ent0.extra = ex;
-          if(ex > 0){
+          if(ex > 0 && !fromResume){
             if(IS_COLD) estFirst[label] = (estFirst[label] || 0) + ex;   // 前回稼働から30分超：課金扱い
             else estWarm[label] = (estWarm[label] || 0) + ex;           // 30分以内：続きから再開＝課金は少ない（参考）
           }
@@ -513,6 +521,7 @@ function idleResumeAll(reason){
     let total = 0, cnt = 0;
     liveSizes.forEach(ent=>{
       if(!ent.suspended) return;
+      ent.fromResume = true;   // v3.8: 再開後の最初の配信は、初回全件推定に加えない
       const n = Math.max(ent.size || 0, 1);
       rows.push([ent.label, n]); total += n; cnt++;
       if(cold) estStats["(再開)" + ent.label] = (estStats["(再開)" + ent.label] || 0) + n;
@@ -573,6 +582,8 @@ function totals(){
   return rows().reduce((t,r)=>({ reads: t.reads + r.reads, writes: t.writes + r.writes }), { reads:0, writes:0 });
 }
 const api = {
+  // v3.8: 推定の内訳（F12コンソールで __fs.est() ）。初回全件推定・再開推定・温間（参考）の合計
+  est(){ const sum=o=>Object.values(o).reduce((a,b)=>a+b,0); let rs=0,rc=0; Object.keys(estStats).forEach(k=>{ if(k.indexOf("(再開)")===0) rs+=estStats[k]; else rc+=estStats[k]; }); return { 初回全件推定: sum(estFirst), 再開推定: rs, 再接続推定: rc, 温間参考: sum(estWarm) }; },
   top(n = 20){ const r = rows().slice(0, n); console.table(r); const t = totals(); console.log(`合計（推定）：読み取り ${t.reads} / 書き込み ${t.writes}`); return r; },
   report(){
     const t = totals();
