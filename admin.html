@@ -123,13 +123,6 @@
   }
   .field input, .field select, .field textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font-size:13.5px;}
   .field textarea{min-height:50px;resize:vertical;}
-  /* 業務情報モーダルの「自動更新」行。.fieldの外に置き、時刻欄の幅100%!important指定を受けないようにしている */
-  .bizauto-row select, .bizauto-row input[type="time"], .bizauto-row input[type="number"]{
-    border:1px solid var(--line);border-radius:7px;font-size:13.5px;padding:8px 8px;box-sizing:border-box;
-  }
-  .bizauto-row select{width:auto;}
-  .bizauto-row input[type="time"]{width:96px;}
-  .bizauto-row input[type="number"]{width:60px;}
   /* 任意項目（備考・メモ・絞り込み検索など）をワンクリックでクリアする✕（index.htmlと同じパターン） */
   .field-with-clear{position:relative;display:flex;}
   .field-with-clear > *:first-child{flex:1;padding-right:26px;box-sizing:border-box;}
@@ -189,9 +182,7 @@
      （権限設定マトリクス・タブ設定マトリクスは既に専用の枠で横スクロールに対応済みのため、
      　ここでは対象外にする）。通常の折り返し（wrap）自体は残すので、タイトルや備考など
      長めの文章が入る列は、複数行に収まる形で読める（横に間延びしすぎない）。 */
-  /* システム管理：カードを縦に詰めて並べる（2列。上から順に左→右の列へ流れる。縦の間隔は小さく） */
-  .sysgrid-2col{column-count:2;column-gap:16px;}
-  .sysgrid-2col > .panel{break-inside:avoid;-webkit-column-break-inside:avoid;display:block;margin:0 0 10px !important;}
+  .sysgrid-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;}
 
   @media (max-width:720px){
     table:not(.perm-matrix-table){
@@ -255,7 +246,7 @@
     /* システム管理の2×2カードも、スマホでは1列に積む
       （ドライブ空き容量→タブON/OFF設定→一般画面デフォルトタブ順→管理画面デフォルトタブ順の順） */
     .sysgrid-2col{
-      column-count:1;
+      grid-template-columns:1fr;
     }
   }
   .tag{font-size:10.5px;font-weight:700;color:#fff;padding:2px 7px;border-radius:4px;font-family:var(--mono);white-space:nowrap;display:inline-block;}
@@ -326,7 +317,7 @@
     <button class="tab-btn" data-view="contracts" style="display:none;">入札管理</button>
     <button class="tab-btn" data-view="bizinfo">業務情報管理</button>
     <button class="tab-btn" data-view="chatsettings">チャット管理</button>
-    <button class="tab-btn" data-view="visitorsettings">来客・出張管理</button>
+    <button class="tab-btn" data-view="visitorsettings">出入予定管理</button>
     <button class="tab-btn" data-view="systemsettings">システム管理</button>
     <button class="tab-btn" data-view="calendar">カレンダー管理</button>
     <button class="tab-reorder-btn" id="tab-reorder-toggle" title="タブの並び替え">並び替え</button>
@@ -336,56 +327,7 @@
     <!-- ============ 設備管理 ============ -->
     <section id="view-equipment">
       <div class="panel">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
-          <h2 style="margin:0;">カテゴリ</h2>
-          <button class="btn btn-primary" id="cat-add-btn">カテゴリを追加</button>
-        </div>
-        <!-- <p style="font-size:12px;color:var(--muted);margin:10px 0 0;">一覧の左端（⠿）をドラッグすると並び順を変更できます。</p> -->
-        <table style="margin-top:10px;">
-          <thead><tr><th></th><th>カテゴリ名</th><th>色</th><th>方式</th><th>操作</th></tr></thead>
-          <tbody id="cat-table-body"></tbody>
-        </table>
-      </div>
-
-      <div class="panel">
-        <h2>登録済み設備一覧</h2>
-        <!-- <p style="font-size:12px;color:var(--muted);margin:-6px 0 10px;">左端（⠿）をドラッグすると並び順を変更できます。</p> -->
-        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-          <button class="btn btn-primary" id="eq-add-btn">設備を追加</button>
-          <button class="btn btn-ghost" id="eqimport-open-btn" style="border:1px solid var(--line);">インポート</button>
-          <button class="btn btn-ghost" id="eq-export-btn" style="border:1px solid var(--line);">エクスポート</button>
-        </div>
-        <input type="file" id="eqimport-file" accept=".csv,text/csv" style="display:none;">
-        <table>
-          <thead><tr><th></th><th>設備名</th><th>管理番号</th><th>カテゴリ</th><th>管理部門</th><th>備考</th><th>表示設定</th><th>貸出状況</th><th>サイネージ</th><th>操作</th></tr></thead>
-          <tbody id="eq-table-body"></tbody>
-        </table>
-      </div>
-
-      <!--
-      <div class="panel">
-        <h2>設備をCSVで一括登録</h2>
-        <p style="font-size:12.5px;color:var(--muted);margin:-6px 0 12px;">
-          1行目はヘッダー行として無視されます。2行目以降を1件ずつ登録します。<br>
-          列の順番：<b>設備名, 管理番号, カテゴリ名, 管理部門名, 備考, 表示順, 総数, 単価</b><br>
-          必須は「設備名」「カテゴリ名」のみで、他は省略可です。<br>
-          カテゴリ名・管理部門名は、それぞれ既に登録済みの名称をそのまま入力してください（一致しない場合、カテゴリ未指定の行は登録されず、管理部門は未設定として登録されます）。<br>
-          「総数」「単価」は、カテゴリの方式が「在庫数管理」の場合のみ使われます（それ以外のカテゴリでは無視されます）。
-        </p>
-        <div class="field full" style="margin-bottom:12px;">
-          <label>サンプル</label>
-          <pre style="background:#F7F8FA;border:1px solid var(--line);border-radius:7px;padding:10px 12px;font-size:12px;overflow-x:auto;">設備名,管理番号,カテゴリ名,管理部門名,備考,表示順,総数,単価
-トータルステーション,ST-001,測量機器,工務部,,10,,
-敷鉄板6m,,敷鉄板,工務部,,20,50,3000</pre>
-        </div>
-      </div>
-      -->
-    </section>
-
-    <!-- ============ カテゴリ追加・編集モーダル ============ -->
-    <div class="modal-overlay" id="cat-modal">
-      <div class="modal" style="max-width:560px;">
-        <h3 id="cat-form-title">カテゴリを追加</h3>
+        <h2 id="cat-form-title">カテゴリを追加</h2>
         <div class="form-grid">
           <div class="field">
             <label>カテゴリ名</label>
@@ -408,17 +350,17 @@
             <label style="margin:0;font-size:12.5px;color:var(--text);">件名入力を受け付ける</label>
           </div>
         </div>
-        <div class="modal-actions">
-          <button class="btn-ghost" id="cat-cancel-edit" style="border:1px solid var(--line);">キャンセル</button>
-          <button class="btn-primary" id="cat-save-btn">保存</button>
-        </div>
+        <button class="btn btn-primary" id="cat-save-btn">追加</button>
+        <button class="btn btn-ghost" id="cat-cancel-edit" style="display:none;">編集をやめる</button>
+        <!-- <p style="font-size:12px;color:var(--muted);margin:10px 0 0;">一覧の左端（⠿）をドラッグすると並び順を変更できます。</p> -->
+        <table style="margin-top:10px;">
+          <thead><tr><th></th><th>カテゴリ名</th><th>色</th><th>方式</th><th>操作</th></tr></thead>
+          <tbody id="cat-table-body"></tbody>
+        </table>
       </div>
-    </div>
 
-    <!-- ============ 設備追加・編集モーダル ============ -->
-    <div class="modal-overlay" id="eq-modal">
-      <div class="modal" style="max-width:640px;max-height:90vh;overflow:auto;">
-        <h3 id="eq-form-title">設備を追加</h3>
+      <div class="panel">
+        <h2 id="eq-form-title">設備を追加</h2>
         <div class="form-grid">
           <div class="field">
             <label>設備名</label>
@@ -464,108 +406,43 @@
             <label style="margin:0;font-size:12.5px;color:var(--text);">サイネージモードを使用する</label>
           </div>
         </div>
-        <div class="modal-actions">
-          <button class="btn-ghost" id="eq-cancel-edit" style="border:1px solid var(--line);">キャンセル</button>
-          <button class="btn-primary" id="eq-save-btn">保存</button>
-        </div>
+        <button class="btn btn-primary" id="eq-save-btn">追加</button>
+        <button class="btn btn-ghost" id="eq-cancel-edit" style="display:none;">編集をやめる</button>
       </div>
-    </div>
 
-    <!-- ============ 部署追加・編集モーダル ============ -->
-    <div class="modal-overlay" id="dept-modal">
-      <div class="modal" style="max-width:420px;">
-        <h3 id="dept-form-title">部署を追加</h3>
-        <div class="form-grid">
-          <div class="field full">
-            <label>部署名</label>
-            <input type="text" id="dept-name" placeholder="例）工務部">
-          </div>
+      <div class="panel">
+        <h2>登録済み設備一覧</h2>
+        <!-- <p style="font-size:12px;color:var(--muted);margin:-6px 0 10px;">左端（⠿）をドラッグすると並び順を変更できます。</p> -->
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <button class="btn btn-ghost" id="eqimport-open-btn" style="border:1px solid var(--line);">インポート</button>
+          <button class="btn btn-ghost" id="eq-export-btn" style="border:1px solid var(--line);">エクスポート</button>
         </div>
-        <div class="modal-actions">
-          <button class="btn-ghost" id="dept-cancel-edit" style="border:1px solid var(--line);">キャンセル</button>
-          <button class="btn-primary" id="dept-save-btn">保存</button>
-        </div>
+        <input type="file" id="eqimport-file" accept=".csv,text/csv" style="display:none;">
+        <table>
+          <thead><tr><th></th><th>設備名</th><th>管理番号</th><th>カテゴリ</th><th>管理部門</th><th>備考</th><th>表示設定</th><th>貸出状況</th><th>サイネージ</th><th>操作</th></tr></thead>
+          <tbody id="eq-table-body"></tbody>
+        </table>
       </div>
-    </div>
 
-    <!-- ============ 業務情報カテゴリ追加・編集モーダル ============ -->
-    <div class="modal-overlay" id="bizinfo-cat-modal">
-      <div class="modal" style="max-width:420px;">
-        <h3 id="bizinfo-cat-form-title">カテゴリを追加</h3>
-        <div class="form-grid">
-          <div class="field full">
-            <label>カテゴリ名</label>
-            <input type="text" id="bizinfo-cat-label" placeholder="例）現場関連">
-          </div>
-          <div class="field">
-            <label>色</label>
-            <input type="color" id="bizinfo-cat-color" value="#2E9E8F" style="width:60px;padding:2px;">
-          </div>
-        </div>
-        <div class="modal-actions">
-          <button class="btn-ghost" id="bizinfo-cat-cancel-edit" style="border:1px solid var(--line);">キャンセル</button>
-          <button class="btn-primary" id="bizinfo-cat-save-btn">保存</button>
+      <!--
+      <div class="panel">
+        <h2>設備をCSVで一括登録</h2>
+        <p style="font-size:12.5px;color:var(--muted);margin:-6px 0 12px;">
+          1行目はヘッダー行として無視されます。2行目以降を1件ずつ登録します。<br>
+          列の順番：<b>設備名, 管理番号, カテゴリ名, 管理部門名, 備考, 表示順, 総数, 単価</b><br>
+          必須は「設備名」「カテゴリ名」のみで、他は省略可です。<br>
+          カテゴリ名・管理部門名は、それぞれ既に登録済みの名称をそのまま入力してください（一致しない場合、カテゴリ未指定の行は登録されず、管理部門は未設定として登録されます）。<br>
+          「総数」「単価」は、カテゴリの方式が「在庫数管理」の場合のみ使われます（それ以外のカテゴリでは無視されます）。
+        </p>
+        <div class="field full" style="margin-bottom:12px;">
+          <label>サンプル</label>
+          <pre style="background:#F7F8FA;border:1px solid var(--line);border-radius:7px;padding:10px 12px;font-size:12px;overflow-x:auto;">設備名,管理番号,カテゴリ名,管理部門名,備考,表示順,総数,単価
+トータルステーション,ST-001,測量機器,工務部,,10,,
+敷鉄板6m,,敷鉄板,工務部,,20,50,3000</pre>
         </div>
       </div>
-    </div>
-
-    <!-- ============ 社員1件登録モーダル ============ -->
-    <div class="modal-overlay" id="single-emp-modal">
-      <div class="modal" style="max-width:640px;max-height:90vh;overflow:auto;">
-        <h3>社員を1件登録</h3>
-        <div class="form-grid">
-        <div class="field">
-          <label>社員番号</label>
-          <input type="text" id="single-emp-no">
-        </div>
-        <div class="field">
-          <label>氏名</label>
-          <input type="text" id="single-emp-name">
-        </div>
-        <div class="field">
-          <label>所属</label>
-          <div id="single-emp-dept-checks" style="display:flex;flex-wrap:wrap;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px;max-height:150px;overflow-y:auto;"></div>
-        </div>
-        <div class="field">
-          <label>メールアドレス <span style="color:var(--danger);">*</span></label>
-          <input type="email" id="single-emp-email" placeholder="you@osakagumi.co.jp">
-        </div>
-        <div class="field">
-          <label>パスワード <span style="color:var(--danger);">*</span></label>
-          <input type="text" id="single-emp-password" placeholder="6文字以上">
-        </div>
-        <div class="field">
-          <label>電話番号</label>
-          <input type="text" id="single-emp-phone">
-        </div>
-        <div class="field full">
-          <label>備考</label>
-          <div class="field-with-clear">
-            <input type="text" id="single-emp-memo">
-            <span class="field-clear-x" id="single-emp-memo-clear-x" title="クリア">✕</span>
-          </div>
-        </div>
-        <div class="field full">
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-            <input type="checkbox" id="single-emp-shared-account-check" style="width:auto;">
-            共用アカウント
-          </label>
-          <!-- <p style="font-size:11px;color:var(--muted);margin:4px 0 0;">
-            チェックすると、お知らせの既読対象・行き先の表示対象・チャットの相手選択から除外されます。
-          </p> -->
-        </div>
-        <div class="field full">
-          <label>権限</label>
-          <div id="single-emp-permissions-checks" style="display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px;"></div>
-        </div>
-      </div>
-        <div id="single-emp-status" style="font-size:12.5px;color:var(--muted);margin-top:10px;white-space:pre-line;"></div>
-        <div class="modal-actions">
-          <button class="btn-ghost" id="single-emp-cancel-btn" style="border:1px solid var(--line);">キャンセル</button>
-          <button class="btn-primary" id="single-emp-register-btn">登録</button>
-        </div>
-      </div>
-    </div>
+      -->
+    </section>
 
     <!-- ============ 設備CSVインポート：内容確認モーダル ============ -->
     <div class="modal-overlay" id="eqimport-modal">
@@ -667,10 +544,15 @@
     <!-- ============ ユーザー登録（CSV一括） ============ -->
     <section id="view-userimport" style="display:none;">
       <div class="panel">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
-          <h2 style="margin:0;">所属（部署）</h2>
-          <button class="btn btn-primary" id="dept-add-btn">部署を追加</button>
+        <h2>所属（部署）</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label>部署名</label>
+            <input type="text" id="dept-name" placeholder="例）工務部">
+          </div>
         </div>
+        <button class="btn btn-primary" id="dept-save-btn">追加</button>
+        <button class="btn btn-ghost" id="dept-cancel-edit" style="display:none;">編集をやめる</button>
         <!-- <p style="font-size:12px;color:var(--muted);margin:10px 0 0;">一覧の左端（⠿）をドラッグすると並び順を変更できます。</p> -->
         <table style="margin-top:10px;">
           <thead><tr><th></th><th>部署名</th><th>操作</th></tr></thead>
@@ -679,10 +561,58 @@
       </div>
 
       <div class="panel">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-          <h2 style="margin:0;">社員を1件登録</h2>
-          <button class="btn btn-primary" id="single-emp-add-btn">社員を追加</button>
+        <h2>社員を1件登録</h2>
+        <!-- <p style="font-size:12.5px;color:var(--muted);margin:-6px 0 12px;">
+          この画面から1人ずつログインアカウントを作成できます。メールアドレス・パスワードは必須、他は省略可です。所属は複数選択できます。
+        </p> -->
+        <div class="form-grid">
+          <div class="field">
+            <label>社員番号</label>
+            <input type="text" id="single-emp-no">
+          </div>
+          <div class="field">
+            <label>氏名</label>
+            <input type="text" id="single-emp-name">
+          </div>
+          <div class="field">
+            <label>所属</label>
+            <div id="single-emp-dept-checks" style="display:flex;flex-wrap:wrap;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px;max-height:150px;overflow-y:auto;"></div>
+          </div>
+          <div class="field">
+            <label>メールアドレス <span style="color:var(--danger);">*</span></label>
+            <input type="email" id="single-emp-email" placeholder="you@osakagumi.co.jp">
+          </div>
+          <div class="field">
+            <label>パスワード <span style="color:var(--danger);">*</span></label>
+            <input type="text" id="single-emp-password" placeholder="6文字以上">
+          </div>
+          <div class="field">
+            <label>電話番号</label>
+            <input type="text" id="single-emp-phone">
+          </div>
+          <div class="field full">
+            <label>備考</label>
+            <div class="field-with-clear">
+              <input type="text" id="single-emp-memo">
+              <span class="field-clear-x" id="single-emp-memo-clear-x" title="クリア">✕</span>
+            </div>
+          </div>
+          <div class="field full">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="single-emp-shared-account-check" style="width:auto;">
+              共用アカウント（掲示板端末など、特定の個人に紐づかないアカウント）
+            </label>
+            <!-- <p style="font-size:11px;color:var(--muted);margin:4px 0 0;">
+              チェックすると、お知らせの既読対象・行き先の表示対象・チャットの相手選択から除外されます。
+            </p> -->
+          </div>
+          <div class="field full">
+            <label>権限</label>
+            <div id="single-emp-permissions-checks" style="display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px;"></div>
+          </div>
         </div>
+        <button class="btn btn-primary" id="single-emp-register-btn">登録</button>
+        <div id="single-emp-status" style="font-size:12.5px;color:var(--muted);margin-top:10px;white-space:pre-line;"></div>
       </div>
 
       <!--
@@ -690,14 +620,14 @@
         <h2>CSVで一括登録</h2>
         <p style="font-size:12.5px;color:var(--muted);margin:-6px 0 12px;">
           1行目はヘッダー行として無視されます。2行目以降を1人ずつ登録します。<br>
-          列の順番：<b id="userimport-column-order-text">社員番号, 氏名, 所属, システム管理者フラグ, お知らせ投稿フラグ, お知らせ管理権限フラグ, 行き先編集権限フラグ, 設備管理者フラグ, 入札編集権限フラグ, カレンダー編集権限フラグ, 安否確認発信権限フラグ, 来客・出張管理権限フラグ, メールアドレス, パスワード, 電話番号, 備考</b><br>
+          列の順番：<b id="userimport-column-order-text">社員番号, 氏名, 所属, システム管理者フラグ, お知らせ投稿フラグ, お知らせ管理権限フラグ, 行き先編集権限フラグ, 設備管理者フラグ, 入札編集権限フラグ, カレンダー編集権限フラグ, 安否確認発信権限フラグ, 出入予定管理権限フラグ, メールアドレス, パスワード, 電話番号, 備考</b><br>
           必須は「メールアドレス」「パスワード」のみで、他は省略可です。<br>
           各権限フラグは <code>1</code> / <code>TRUE</code> / <code>○</code> / <code>はい</code> のいずれかを入れると有効になります（空欄は無効）。業務情報の情報管理者フラグは、各項目とも最大3人までです（超過分は登録されません）。<br>
           所属欄には「ユーザー管理」タブで登録済みの部署名をそのまま入力してください（一致しない場合は未所属として登録されます）。複数の部署に所属させたい場合は「、」または「/」区切りで入力してください（例：役員、営業部）。
         </p>
         <div class="field full" style="margin-bottom:12px;">
           <label>サンプル</label>
-          <pre id="userimport-sample-text" style="background:#F7F8FA;border:1px solid var(--line);border-radius:7px;padding:10px 12px;font-size:12px;overflow-x:auto;">社員番号,氏名,所属,システム管理者フラグ,お知らせ投稿フラグ,お知らせ管理権限フラグ,行き先編集権限フラグ,設備管理者フラグ,入札編集権限フラグ,カレンダー編集権限フラグ,安否確認発信権限フラグ,来客・出張管理権限フラグ,メールアドレス,パスワード,電話番号,備考
+          <pre id="userimport-sample-text" style="background:#F7F8FA;border:1px solid var(--line);border-radius:7px;padding:10px 12px;font-size:12px;overflow-x:auto;">社員番号,氏名,所属,システム管理者フラグ,お知らせ投稿フラグ,お知らせ管理権限フラグ,行き先編集権限フラグ,設備管理者フラグ,入札編集権限フラグ,カレンダー編集権限フラグ,安否確認発信権限フラグ,出入予定管理権限フラグ,メールアドレス,パスワード,電話番号,備考
 1001,山田太郎,工務部,,1,,,,,,,,yamada@osakagumi.co.jp,Osaka2026!,090-1234-5678,現場責任者
 1002,佐藤花子,総務経理部,1,1,,,,,,1,,sato@osakagumi.co.jp,Osaka2026!,090-2345-6789,</pre>
         </div>
@@ -706,7 +636,7 @@
 
       <div class="panel">
         <div class="panel-h2-row">
-          <h2>社員一覧</h2>
+          <h2>社員一覧（氏名・メールアドレスの一覧。詳細は「編集」から）</h2>
           <button type="button" class="icon-help-btn" id="user-delete-guide-btn" title="ユーザー削除手順" aria-label="ユーザー削除手順">?</button>
         </div>
         <!-- <p style="font-size:12.5px;color:var(--muted);margin:-6px 0 12px;">ログインすると自動的にここへ追加されます。CSV一括登録した場合は社員番号・電話番号・備考も反映されています。「編集」から詳細を変更できます。</p> -->
@@ -731,7 +661,7 @@
         <h3>登録内容の確認（<span id="userimport-count">0</span>件）</h3>
         <div style="max-height:50vh;overflow:auto;">
           <table>
-            <thead><tr id="userimport-preview-headrow"><th>登録区分</th><th>社員番号</th><th>氏名</th><th>所属</th><th>システム管理者</th><th>お知らせ投稿</th><th>お知らせ管理</th><th>行き先編集</th><th>測量機器管理</th><th>入札編集</th><th>カレンダー編集</th><th>安否確認発信</th><th>来客・出張管理</th><th>メールアドレス</th><th>電話番号</th><th>備考</th></tr></thead>
+            <thead><tr id="userimport-preview-headrow"><th>登録区分</th><th>社員番号</th><th>氏名</th><th>所属</th><th>システム管理者</th><th>お知らせ投稿</th><th>お知らせ管理</th><th>行き先編集</th><th>測量機器管理</th><th>入札編集</th><th>カレンダー編集</th><th>安否確認発信</th><th>出入予定管理</th><th>メールアドレス</th><th>電話番号</th><th>備考</th></tr></thead>
             <tbody id="userimport-preview-body"></tbody>
           </table>
         </div>
@@ -794,7 +724,7 @@
         <div class="field">
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
             <input type="checkbox" id="emp-edit-shared-account-check" style="width:auto;">
-            共用アカウント
+            共用アカウント（掲示板端末など、特定の個人に紐づかないアカウント）
           </label>
           <!-- <p style="font-size:11px;color:var(--muted);margin:4px 0 0;">
             チェックすると、お知らせの既読対象・行き先の表示対象・チャットの相手選択から除外されます。
@@ -834,6 +764,9 @@
             <li style="margin-bottom:10px;">行の右端にある「⋮」（縦の3点メニュー）をクリックし、「ユーザーを削除」を選択</li>
             <li style="margin-bottom:10px;">確認ダイアログが出るので「削除」を押して完了</li>
           </ol>
+          <p style="margin:0 0 14px;color:var(--muted);">
+            ※ 先に「削除」ボタンで社員データを消去・ログインブロックしておけば、この手順を行うまでの間もそのユーザーはアプリを利用できません。手順④の作業は、都合の良いタイミングでまとめて行っていただいて構いません。
+          </p>
           <a href="https://console.firebase.google.com/project/osakagumi-bulletin-board/authentication/users" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="display:inline-block;text-decoration:none;">Firebaseコンソール（Authentication）を開く ↗</a>
         </div>
         <div class="row-btns">
@@ -886,11 +819,6 @@
           <thead><tr><th></th><th>ステータス名</th><th>色</th><th></th><th>操作</th></tr></thead>
           <tbody id="status-table-body"></tbody>
         </table>
-        <div style="display:flex;align-items:center;gap:6px;margin:12px 0 0;">
-          <input type="checkbox" id="wb-timeleave-self-set-disabled" style="width:auto;">
-          <label style="margin:0;font-size:12.5px;">時間休（AM休・PM休・時間休）の自己設定を禁止する</label>
-          <span style="font-size:11px;color:var(--muted);">（チェックを変えるとすぐに保存されます）</span>
-        </div>
       </div>
 
       <div class="panel">
@@ -912,7 +840,11 @@
             <select id="cal-work-buffer-input"></select>
           </div>
         </div>
-        <button class="btn btn-primary" id="cal-work-save-btn" style="margin-top:12px;">保存</button>
+        <div style="display:flex;align-items:center;gap:6px;margin:12px 0;">
+          <input type="checkbox" id="wb-timeleave-self-set-disabled" style="width:auto;">
+          <label style="margin:0;font-size:12.5px;">時間休（AM休・PM休・時間休）の自己設定を禁止する</label>
+        </div>
+        <button class="btn btn-primary" id="cal-work-save-btn">保存</button>
       </div>
 
       <div class="panel">
@@ -986,12 +918,6 @@
           <input type="checkbox" id="status-self-set-disabled" style="width:auto;">
           <label style="margin:0;font-size:12.5px;">自己設定を禁止する</label>
         </div>
-        <div style="margin-top:10px;">
-          <div style="display:flex;align-items:center;gap:6px;">
-            <input type="checkbox" id="status-after-hours" style="width:auto;">
-            <label style="margin:0;font-size:12.5px;">時間外の行き先</label>
-          </div>
-        </div>
         <div class="modal-err" id="status-edit-error"></div>
         <div class="modal-actions">
           <button class="btn-ghost" id="status-cancel-edit" style="border:1px solid var(--line);">キャンセル</button>
@@ -1057,9 +983,21 @@
     <!-- ============ 業務情報管理 ============ -->
     <section id="view-bizinfo" style="display:none;">
       <div class="panel" id="bizinfo-cat-panel">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
-          <h2 style="margin:0;">業務情報のカテゴリ管理</h2>
-          <button class="btn btn-primary" id="bizinfo-cat-add-btn">カテゴリを追加</button>
+        <h2>業務情報のカテゴリ管理</h2>
+        <p style="font-size:12.5px;color:var(--muted);margin:-6px 0 12px;">
+          一般画面の「業務情報」タブは、ここで作ったカテゴリごとにタブ分けして表示されます。各業務情報には、必ずいずれか1つのカテゴリを設定する必要があります。
+        </p>
+        <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px;">
+          <div class="field" style="margin:0;">
+            <label id="bizinfo-cat-form-title">カテゴリを追加</label>
+            <input type="text" id="bizinfo-cat-label" placeholder="例）現場関連" style="width:200px;">
+          </div>
+          <div class="field" style="margin:0;">
+            <label>色</label>
+            <input type="color" id="bizinfo-cat-color" value="#2E9E8F" style="width:60px;padding:2px;">
+          </div>
+          <button class="btn btn-primary" id="bizinfo-cat-save-btn">追加</button>
+          <button class="btn btn-ghost" id="bizinfo-cat-cancel-edit" style="border:1px solid var(--line);display:none;">キャンセル</button>
         </div>
         <table>
           <thead><tr><th></th><th>カテゴリ名</th><th>操作</th></tr></thead>
@@ -1067,13 +1005,10 @@
         </table>
       </div>
       <div class="panel">
-        <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-          <h2 style="margin:0;">業務情報一覧</h2>
-          <span id="bizauto-hb" style="font-size:11.5px;"></span>
-        </div>
+        <h2>業務情報一覧</h2>
         <button class="btn btn-primary" id="bizinfo-add-btn">追加</button>
         <table id="bizinfo-table" style="margin-top:14px;">
-          <thead><tr><th></th><th>業務情報名</th><th>カテゴリ</th><th>表示</th><th>DL</th><th>自動更新</th><th>操作</th></tr></thead>
+          <thead><tr><th></th><th>業務情報名</th><th>カテゴリ</th><th>表示</th><th>DL</th><th>操作</th></tr></thead>
           <tbody id="bizinfo-table-body"></tbody>
         </table>
       </div>
@@ -1083,6 +1018,9 @@
     <section id="view-chatsettings" style="display:none;">
       <div class="panel">
         <h2>チャットの自動削除設定</h2>
+        <p style="font-size:12.5px;color:var(--muted);margin:-6px 0 12px;">
+          チャットの画像・ファイル・メッセージが自動的に削除されるまでの時間を設定します。画像・ファイル付きメッセージは、指定した時間が経過すると添付だけが削除され（メッセージ本文は残ります）。
+        </p>
         <div style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px;">
           <div class="field" style="margin:0;">
             <label>画像・ファイルを削除するまでの時間（時間）</label>
@@ -1098,6 +1036,9 @@
       </div>
       <div class="panel">
         <h2>チャット画像の自動圧縮設定</h2>
+        <p style="font-size:12.5px;color:var(--muted);margin:-6px 0 12px;">
+          チェックを入れると、貼り付けられた画像の容量が指定した値以上の場合に、指定した長辺の大きさまで自動的に縮小・圧縮してから送信します。画像以外のファイルは圧縮の対象外です。
+        </p>
         <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
           <label style="display:flex;align-items:center;gap:6px;font-size:13px;">
             <input type="checkbox" id="chat-compress-enabled" style="width:auto;">
@@ -1130,6 +1071,9 @@
       </div>
       <div class="panel">
         <h2>送信ファイルサイズの上限設定</h2>
+        <p style="font-size:12.5px;color:var(--muted);margin:-6px 0 12px;">
+          チェックを入れると、チャットに添付できる画像・ファイルの容量に上限を設けます。上限を超えるファイルは、エラーメッセージを表示して送信を受け付けません。
+        </p>
         <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
           <label style="display:flex;align-items:center;gap:6px;font-size:13px;">
             <input type="checkbox" id="chat-filesize-limit-enabled" style="width:auto;">
@@ -1152,6 +1096,9 @@
       </div>
       <div class="panel">
         <h2>吹き出しの色設定</h2>
+        <p style="font-size:12.5px;color:var(--muted);margin:-6px 0 12px;">
+          自分・相手それぞれの吹き出しの背景色・文字色を設定します。空欄のままにすると既定の色（自分：青、相手：緑）が使われます。
+        </p>
         <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:14px;">
           <div>
             <div style="font-weight:700;font-size:13px;margin-bottom:8px;">自分の吹き出し</div>
@@ -1186,23 +1133,51 @@
         </div>
         <div id="chat-color-save-msg" style="font-size:12.5px;color:var(--muted);margin-top:8px;"></div>
       </div>
+
+      <div class="panel" id="chat-group-panel">
+        <div class="panel-h2-row">
+          <h2 style="margin:0;">グループチャット</h2>
+          <button class="btn btn-primary" id="chat-group-create-btn">グループを作成</button>
+        </div>
+        <p style="font-size:12.5px;color:var(--muted);margin:-6px 0 12px;">
+          複数人でチャットできるグループを作り、メンバーを設定します。メンバーに設定された人の一般画面（チャット）に、グループが表示されます。メンバー以外はグループの内容を見られません。
+        </p>
+        <div id="chat-group-admin-status" style="font-size:12.5px;margin-bottom:10px;"></div>
+        <div style="margin-bottom:12px;">
+          <button class="btn btn-ghost" id="chat-group-sync-admins-btn" style="border:1px solid var(--line);">システム管理者を「チャット管理者」に同期</button>
+          <span style="font-size:12px;color:var(--muted);margin-left:8px;">（グループを作れる人の一覧を、システム管理者の一覧と揃えます）</span>
+        </div>
+        <table>
+          <thead><tr><th>グループ名</th><th>人数</th><th>メンバー</th><th></th></tr></thead>
+          <tbody id="chat-group-table-body"></tbody>
+        </table>
+      </div>
     </section>
 
-    <!-- ============ 来客・出張管理 ============ -->
+    <!-- ============ 出入予定管理 ============ -->
     <section id="view-visitorsettings" style="display:none;">
       <div class="panel">
         <h2>予定削除までの日数</h2>
         <p style="font-size:12.5px;color:var(--muted);margin:-6px 0 12px;">
-          来客・出張は、予定の最終日（複数日にわたる予定は終了日）から、ここで設定した日数が経過した日に自動的に削除されます。例：「1」＝最終日の翌日に削除、「14」＝最終日の14日後に削除。初期値は「1」です。1以上の整数で指定してください。
+          出入予定（来客・役員）は、日付が過ぎてからここで設定した日数が経過すると、自動的に削除されます。
         </p>
         <div style="display:flex;align-items:center;gap:10px;">
           <div class="field" style="margin:0;">
             <label>削除までの日数</label>
-            <input type="number" id="visitor-cleanup-days-input" min="1" step="1" style="width:100px;">
+            <input type="number" id="visitor-cleanup-days-input" min="1" style="width:100px;">
           </div>
           <button class="btn btn-primary" id="visitor-cleanup-days-save-btn">保存</button>
         </div>
         <div id="visitor-cleanup-days-save-msg" style="font-size:12.5px;color:var(--muted);margin-top:8px;"></div>
+      </div>
+      <div class="panel">
+        <h2>予定公開対象役員の選択</h2>
+        <p style="font-size:12.5px;color:var(--muted);margin:-6px 0 12px;">
+          ここでチェックした社員だけが、出入予定タブで「役員」の予定を登録する対象として選べるようになります。
+        </p>
+        <div id="visitor-target-officer-checks" style="display:flex;flex-wrap:wrap;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:12px;max-height:320px;overflow:auto;"></div>
+        <button class="btn btn-primary" id="visitor-target-officer-save-btn">保存</button>
+        <div id="visitor-target-officer-save-msg" style="font-size:12.5px;color:var(--muted);margin-top:8px;"></div>
       </div>
     </section>
 
@@ -1258,6 +1233,9 @@
         <!-- キオスク（共用アカウント・お知らせ掲示板）のログアウト用ショートカットキー -->
         <div class="panel" style="margin:0;">
           <h2>共用アカウントログアウト用ショートカットキー</h2>
+          <p style="font-size:12.5px;color:var(--muted);margin:-6px 0 12px;">
+            休憩所等の共用アカウントでログインした画面には、誰でも押せるログアウトボタンを表示しません。代わりに、ここで設定したキーの組み合わせを押すとログアウトし、ログイン画面に戻ります。
+          </p>
           <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
             <label style="display:flex;align-items:center;gap:6px;font-size:13px;">
               <input type="checkbox" id="kiosk-shortcut-ctrl" style="width:auto;">Ctrl
@@ -1280,6 +1258,9 @@
         <!-- 同一アカウントの同時ログイン制限（RTDB無料枠の同時接続数100対策。2026年10月） -->
         <div class="panel" style="margin:0;">
           <h2>同一アカウントの同時ログイン制限</h2>
+          <p style="font-size:12.5px;color:var(--muted);margin:-6px 0 12px;">
+            有効にすると、同じメールアドレスで別の端末・ブラウザから新たにログインした場合、先にログインしていた方は自動的にログアウトされます（PC・スマホの同時使用を防ぎ、Realtime Databaseの同時接続数上限＝無料枠100を節約するための設定）。共用アカウント（休憩所キオスク等）はこの制限の対象外で、常に複数台から同時ログインできます。OFFにすると、共用アカウント以外も含めて全員、複数台からの同時ログインを許可します。
+          </p>
           <label style="display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:14px;">
             <input type="checkbox" id="single-session-guard-enabled" style="width:auto;">
             有効にする
@@ -1288,95 +1269,12 @@
           <div id="single-session-guard-save-msg" style="font-size:12.5px;color:var(--muted);margin-top:8px;"></div>
         </div>
 
-        <!-- アクティブ表示維持の時間（無操作でFirestore購読を一時停止するまでの分数。app_settings/single_session_guard に同居） -->
-        <div class="panel" style="margin:0;">
-          <h2>アクティブ表示維持の時間</h2>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <input type="number" id="active-keep-min" min="1" max="1440" step="1" style="width:90px;">
-            <span style="font-size:13px;">分</span>
-            <button class="btn btn-primary" id="active-keep-save-btn">保存</button>
-          </div>
-          <div id="active-keep-save-msg" style="font-size:12.5px;color:var(--muted);margin-top:8px;"></div>
-        </div>
-
-        <!-- 操作ログ（トライアル期間の診断用。2026年10月） -->
-        <div class="panel" style="margin:0;">
-          <h2>操作ログ</h2>
-          <label style="display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:10px;">
-            <input type="checkbox" id="activity-log-enabled" style="width:auto;">
-            ログを記録する
-          </label>
-          <button class="btn btn-primary" id="activity-log-save-btn">保存</button>
-          <div id="activity-log-save-msg" style="font-size:12.5px;color:var(--muted);margin-top:8px;"></div>
-          <div id="activity-log-config-note" style="font-size:12px;color:var(--muted);margin-top:6px;"></div>
-
-          <!-- 記録の保存日数（蓄積量）。ログ用スプレッドシート側（Apps Script）に保存され、古い行は自動削除される -->
-          <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px;">
-            <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
-              <label for="activity-log-keepdays" style="font-size:13px;font-weight:600;">記録の保存日数</label>
-              <button type="button" class="icon-help-btn" id="activity-log-stat-refresh-btn" title="現在の状況を更新" aria-label="現在の状況を更新">⟳</button>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <input type="number" id="activity-log-keepdays" min="1" max="365" step="1" style="width:90px;">
-              <span style="font-size:13px;">日分</span>
-              <button class="btn btn-primary" id="activity-log-keepdays-save-btn">保存</button>
-            </div>
-            <p style="font-size:12px;color:var(--muted);margin:6px 0 0;">
-              1以上365以下の整数で指定します。指定した日数より古い記録は、ログを受信したときに1日1回自動で削除され、保存を押した時にも、その場で削除されます（削除した記録は元に戻せません）。
-            </p>
-            <div id="activity-log-keepdays-msg" style="font-size:12.5px;color:var(--muted);margin-top:6px;"></div>
-            <div id="activity-log-stat" style="font-size:12px;color:var(--muted);margin-top:4px;"></div>
-          </div>
-
-          <!-- Firestore読み取り数の診断（旧：独立パネル）。操作ログと同じ「読み取り調査」なのでここに統合 -->
-          <details style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px;">
-            <summary style="font-size:13px;font-weight:600;cursor:pointer;">Firestore 読み取り数の診断（件数の確認・見積もり）</summary>
-        <!-- Firestore無料枠診断：ログイン時に読み込まれる各コレクションの件数を、count()集計クエリ
-                 （何件あっても1読み取り扱い）でまとめて確認する。1回の「開き直し」で発生する
-                 読み取り数の目安＝ここに出る合計件数、という前提で見積もりに使う。 -->
-            <div style="margin-top:12px;">
-              <h3 style="font-size:13px;margin:0 0 8px;">一般画面（index.html）</h3>
-              <button class="btn btn-primary" id="fs-diag-run-btn">件数を確認する</button>
-              <div id="fs-diag-status" style="font-size:12.5px;color:var(--muted);margin-top:8px;"></div>
-              <table id="fs-diag-table" style="display:none;margin-top:12px;">
-                <thead><tr><th>コレクション</th><th style="text-align:right;">件数</th></tr></thead>
-                <tbody id="fs-diag-table-body"></tbody>
-                <tfoot><tr style="font-weight:700;"><td>合計（1回の開き直しあたりの目安）</td><td id="fs-diag-total" style="text-align:right;"></td></tr></tfoot>
-              </table>
-              <div id="fs-diag-estimate" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);">
-                <div class="field" style="max-width:220px;">
-                  <label>開き直し回数</label>
-                  <input type="number" id="fs-diag-reload-count" min="1" value="100">
-                </div>
-                <div id="fs-diag-estimate-result" style="font-size:14px;font-weight:700;margin-top:6px;"></div>
-              </div>
-            </div>
-
-            <!-- admin.html（この管理画面）自身がログイン時に無条件で読み込んでいるコレクションの診断。
-                 一般画面用の診断とは別に集計する（管理画面は権限管理用の小さなコレクションを多数読むため）。 -->
-            <div style="margin-top:12px;">
-              <h3 style="font-size:13px;margin:0 0 8px;">この管理画面（admin.html）</h3>
-              <button class="btn btn-primary" id="admin-diag-run-btn">件数を確認する</button>
-              <div id="admin-diag-status" style="font-size:12.5px;color:var(--muted);margin-top:8px;"></div>
-              <table id="admin-diag-table" style="display:none;margin-top:12px;">
-                <thead><tr><th>コレクション</th><th style="text-align:right;">件数</th></tr></thead>
-                <tbody id="admin-diag-table-body"></tbody>
-                <tfoot><tr style="font-weight:700;"><td>合計（コレクション分のみ。上記の固定約23件は別途加算）</td><td id="admin-diag-total" style="text-align:right;"></td></tr></tfoot>
-              </table>
-              <div id="admin-diag-estimate" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);">
-                <div class="field" style="max-width:220px;">
-                  <label>ログイン回数</label>
-                  <input type="number" id="admin-diag-login-count" min="1" value="100">
-                </div>
-                <div id="admin-diag-estimate-result" style="font-size:14px;font-weight:700;margin-top:6px;"></div>
-              </div>
-            </div>
-          </details>
-        </div>
-
         <!-- 画面の背景色 -->
         <div class="panel" style="margin:0;">
           <h2>画面の背景色</h2>
+          <p style="font-size:12.5px;color:var(--muted);margin:-6px 0 12px;">
+            管理画面全体と、一般画面「行き先」タブの事前設定パネルの背景色（現在はどちらもベージュ系）を、それぞれ変更できます。
+          </p>
           <div class="field">
             <label>管理画面（このadmin.html全体）の背景色</label>
             <div style="display:flex;align-items:center;gap:10px;">
@@ -1397,6 +1295,52 @@
           <div id="theme-colors-save-msg" style="font-size:12.5px;color:var(--muted);margin-top:8px;"></div>
         </div>
 
+        <!-- Firestore無料枠診断：ログイン時に読み込まれる各コレクションの件数を、count()集計クエリ
+             （何件あっても1読み取り扱い）でまとめて確認する。1回の「開き直し」で発生する
+             読み取り数の目安＝ここに出る合計件数、という前提で見積もりに使う。 -->
+        <div class="panel" style="margin:0;">
+          <h2>Firestore 読み取り数の診断（無料枠対策）</h2>
+          <p style="font-size:12.5px;color:var(--muted);margin:-6px 0 12px;">
+            一般画面はログイン・再読み込みのたびに、以下のコレクションを丸ごと読み込みます（カレンダー関連の2コレクションのみ、今年度分に絞って読み込む作りのため、その分だけ絞って集計します）。ここでの件数確認自体はcount()集計クエリを使うため、件数がいくつあっても1クエリにつき1読み取りしか消費しません。
+          </p>
+          <button class="btn btn-primary" id="fs-diag-run-btn">件数を確認する</button>
+          <div id="fs-diag-status" style="font-size:12.5px;color:var(--muted);margin-top:8px;"></div>
+          <table id="fs-diag-table" style="display:none;margin-top:12px;">
+            <thead><tr><th>コレクション</th><th style="text-align:right;">件数</th></tr></thead>
+            <tbody id="fs-diag-table-body"></tbody>
+            <tfoot><tr style="font-weight:700;"><td>合計（1回の開き直しあたりの目安）</td><td id="fs-diag-total" style="text-align:right;"></td></tr></tfoot>
+          </table>
+          <div id="fs-diag-estimate" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);">
+            <div class="field" style="max-width:220px;">
+              <label>開き直し回数</label>
+              <input type="number" id="fs-diag-reload-count" min="1" value="100">
+            </div>
+            <div id="fs-diag-estimate-result" style="font-size:14px;font-weight:700;margin-top:6px;"></div>
+          </div>
+        </div>
+
+        <!-- admin.html（この管理画面）自身がログイン時に無条件で読み込んでいるコレクションの診断。
+             一般画面用の診断とは別に集計する（管理画面は権限管理用の小さなコレクションを多数読むため）。 -->
+        <div class="panel" style="margin:0;">
+          <h2>Firestore 読み取り数の診断（admin.html＝この管理画面自体）</h2>
+          <p style="font-size:12.5px;color:var(--muted);margin:-6px 0 12px;">
+            この管理画面もログインのたびに、以下のコレクションを丸ごと読み込みます（「予約状況（全体）」タブのreservationsのみ、タブを開いた時だけ読む作りのため対象外）。このほか、権限判定用のドキュメント読み取りが固定で約23件（データ量に関わらず一定）別途発生します。
+          </p>
+          <button class="btn btn-primary" id="admin-diag-run-btn">件数を確認する</button>
+          <div id="admin-diag-status" style="font-size:12.5px;color:var(--muted);margin-top:8px;"></div>
+          <table id="admin-diag-table" style="display:none;margin-top:12px;">
+            <thead><tr><th>コレクション</th><th style="text-align:right;">件数</th></tr></thead>
+            <tbody id="admin-diag-table-body"></tbody>
+            <tfoot><tr style="font-weight:700;"><td>合計（コレクション分のみ。上記の固定約23件は別途加算）</td><td id="admin-diag-total" style="text-align:right;"></td></tr></tfoot>
+          </table>
+          <div id="admin-diag-estimate" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);">
+            <div class="field" style="max-width:220px;">
+              <label>ログイン回数</label>
+              <input type="number" id="admin-diag-login-count" min="1" value="100">
+            </div>
+            <div id="admin-diag-estimate-result" style="font-size:14px;font-weight:700;margin-top:6px;"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1470,6 +1414,7 @@
         <div class="field" id="bizinfo-modal-dropzone-field">
           <label>ファイル</label>
           <p id="bizinfo-modal-dropzone-hint" style="font-size:11.5px;color:var(--muted);margin:0 0 8px;">
+            ドロップまたは選択したファイルをアップロードします。
           </p>
           <div id="bizinfo-dropzone">
             <div id="bizinfo-dropzone-idle">
@@ -1499,24 +1444,8 @@
           <input type="checkbox" id="bizinfo-allow-download-input" style="width:auto;">
           <label style="margin:0;font-size:12.5px;">ダウンロードを許可する</label>
         </div>
-        <div id="bizauto-modal-section" style="display:none;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;">
-          <div style="font-weight:600;font-size:13px;margin-bottom:8px;">自動更新</div>
-          <div class="bizauto-row" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-top:12px;">
-            <input type="checkbox" id="bizauto-enabled-input" disabled style="width:auto;flex:0 0 auto;">
-            <label style="margin:0;font-size:12.5px;white-space:nowrap;flex:0 0 auto;">有効にする</label>
-            <select id="bizauto-mode-select" style="width:auto;flex:0 0 auto;"><option value="daily">毎日</option><option value="interval">間隔</option></select>
-            <input type="time" id="bizauto-time-input" value="08:30" style="flex:0 0 auto;">
-            <span id="bizauto-hours-wrap" style="display:none;white-space:nowrap;flex:0 0 auto;"><input type="number" id="bizauto-hours-input" min="1" max="168" value="24" > 時間ごと</span>
-          </div>
-          <div class="field">
-            <label>元ファイルのパス（空欄なら自動更新しない）</label>
-            <input type="text" id="bizauto-path-input" placeholder="O:\全社共有\…\ファイル.xlsx">
-          </div>
-          <div id="bizauto-modal-status" style="font-size:12px;color:var(--muted);"></div>
-        </div>
         <div id="bizinfo-edit-error" style="color:var(--danger);font-size:12.5px;margin-top:4px;"></div>
         <div class="row-btns">
-          <button class="btn btn-ghost" id="bizauto-runnow-btn" style="border:1px solid var(--line);display:none;" title="保存したうえで、自動更新用PCが次に確認に来た時（15分以内）に実行します。">予定前実行</button>
           <button class="btn btn-ghost" id="bizinfo-edit-cancel-btn" style="border:1px solid var(--line);">キャンセル</button>
           <button class="btn btn-primary" id="bizinfo-edit-save-btn">保存</button>
         </div>
@@ -1590,6 +1519,26 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="chat-group-modal">
+  <div class="modal" style="max-width:520px;">
+    <h3 id="chat-group-modal-title">グループを作成</h3>
+    <div class="field">
+      <label>グループ名</label>
+      <input type="text" id="chat-group-name-input" maxlength="40" placeholder="例）工務部 現場連絡">
+    </div>
+    <div class="field">
+      <label>メンバー（<span id="chat-group-member-count">0</span>名）</label>
+      <input type="text" id="chat-group-member-search" placeholder="名前・メールで絞り込み" style="margin-bottom:6px;">
+      <div id="chat-group-member-list" style="max-height:42vh;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:6px;"></div>
+    </div>
+    <div id="chat-group-modal-error" style="color:var(--danger);font-size:12.5px;min-height:18px;"></div>
+    <div class="row-btns">
+      <button class="btn btn-ghost" id="chat-group-cancel-btn" style="border:1px solid var(--line);">キャンセル</button>
+      <button class="btn btn-primary" id="chat-group-save-btn">保存</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -1598,12 +1547,17 @@ import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   collection, doc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, setDoc,
   query, where, onSnapshot, orderBy, limit, Timestamp, arrayUnion, arrayRemove, deleteField,
-  getCountFromServer, documentId, configureIdle
-} from "./fs-counter.js";
+  getCountFromServer, documentId
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {
+  getDatabase, ref as rtdbRef, get as rtdbGet, update as rtdbUpdate, push as rtdbPush, serverTimestamp as rtdbServerTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig, CATEGORIES as SEED_CATEGORIES, EQUIPMENT_STATUSES } from "./firebase-config.js";
-import { initStorageHelper, uploadFileToStorage, deleteFileFromStorage, fetchStorageInfo, isStorageConfigured, autoGetState, autoSaveConfig } from "./storage-helper.js";
+import { initStorageHelper, uploadFileToStorage, deleteFileFromStorage, fetchStorageInfo } from "./storage-helper.js";
 
 const app = initializeApp(firebaseConfig);
+// グループチャット（2026年11月）の管理用：Realtime Database（databaseURL未設定ならnullで、その部分だけ無効）
+const rtdb = firebaseConfig.databaseURL ? getDatabase(app) : null;
 const auth = getAuth(app);
 // index.html側と同じ理由（開き直しのたびの全件読み直しを避けるため）で、
 // こちらもFirestoreのオフライン永続化（IndexedDB・マルチタブ対応）を有効にする。
@@ -1642,12 +1596,8 @@ async function seedCategoriesIfEmpty(){
   }
 }
 function initCategoriesListener(){
-  onSnapshot(collection(db,"equipment_categories"), { includeMetadataChanges:true }, snap=>{
-    if(!(snap.metadata && snap.metadata.fromCache)){ masterSrvLoaded.c = true; scheduleMasterSync(); }
-    const rawList = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    if(masterLastApplied.c === masterCanon(rawList)) return; // メタデータだけの更新は再描画しない
-    masterLastApplied.c = masterCanon(rawList);
-    categoriesAll = rawList;
+  onSnapshot(collection(db,"equipment_categories"), snap=>{
+    categoriesAll = snap.docs.map(d=>({id:d.id, ...d.data()}));
     categoriesAll.sort((a,b)=> (a.order??0)-(b.order??0));
     renderCategoriesTable();
     populateCategorySelects();
@@ -1794,7 +1744,9 @@ function startEditCategory(c){
   document.getElementById("cat-mode").value = c.mode || "timeline";
   applyCategoryFormModeUI();
   document.getElementById("cat-accepts-subject").checked = c.acceptsSubject === true;
-  document.getElementById("cat-modal").classList.add("show");
+  document.getElementById("cat-save-btn").textContent = "変更を保存";
+  document.getElementById("cat-cancel-edit").style.display = "inline-block";
+  window.scrollTo({top:0, behavior:"smooth"});
 }
 function resetCategoryForm(){
   editingCategoryId = null;
@@ -1804,12 +1756,9 @@ function resetCategoryForm(){
   document.getElementById("cat-mode").value = "timeline";
   document.getElementById("cat-accepts-subject").checked = false;
   applyCategoryFormModeUI();
-  document.getElementById("cat-modal").classList.remove("show");
+  document.getElementById("cat-save-btn").textContent = "追加";
+  document.getElementById("cat-cancel-edit").style.display = "none";
 }
-document.getElementById("cat-add-btn").addEventListener("click", ()=>{
-  resetCategoryForm();
-  document.getElementById("cat-modal").classList.add("show");
-});
 applyCategoryFormModeUI();
 document.getElementById("cat-cancel-edit").addEventListener("click", resetCategoryForm);
 document.getElementById("cat-save-btn").addEventListener("click", async ()=>{
@@ -1989,8 +1938,6 @@ function applySectionAccessToNav(){
   });
 }
 let myHiddenTabsForAdmin = [];
-// システム管理で「有効」とされているタブID一覧（未設定ならnull＝すべて有効）。個人のタブ設定の選択肢を絞るために使う
-let systemEnabledTabsForPicker = null;
 // 入札("contracts")は常時非表示にしたため、表示タブ設定の対象からも外した（2026年10月。復活時はここにも戻すこと）。
 const GENERAL_HIDEABLE_TAB_IDS_FOR_ADMIN = ["notices","calendar","whereabouts","chat","reserve","checkout","visitors","bizinfo"];
 onAuthStateChanged(auth, async (user)=>{
@@ -2029,7 +1976,6 @@ onAuthStateChanged(auth, async (user)=>{
   const personalHiddenTabs = (myEmpDoc && myEmpDoc.exists() && Array.isArray(myEmpDoc.data().hiddenTabs)) ? myEmpDoc.data().hiddenTabs : [];
   const generalDefaults = (generalDefaultsDoc && generalDefaultsDoc.exists()) ? generalDefaultsDoc.data() : {};
   const enabledTabs = Array.isArray(generalDefaults.enabledTabs) ? generalDefaults.enabledTabs : null;
-  systemEnabledTabsForPicker = enabledTabs;
   const systemHiddenTabs = enabledTabs
     ? GENERAL_HIDEABLE_TAB_IDS_FOR_ADMIN.filter(id => !enabledTabs.includes(id))
     : [];
@@ -2077,6 +2023,7 @@ onAuthStateChanged(auth, async (user)=>{
   initContractEditorsListener(); // 権限一覧（contract_editors）は一括権限設定等でも使う小さな一覧のため、凍結後も維持
   initSafetySendersListener();
   initVisitorManagersListener();
+  initVisitorTargetOfficersAdminListener();
   initVisitorCleanupSettingsListener();
   populateSingleEmpPermissionsChecks();
   initBizInfoListener();
@@ -2084,7 +2031,6 @@ onAuthStateChanged(auth, async (user)=>{
   initChatCleanupSettingsListener();
   initKioskLogoutShortcutListener();
   initSingleSessionGuardSettingListener(); // 2026年10月：同一アカウントの同時ログイン制限のON/OFF設定（RTDB同時接続数対策）
-  initActivityLogSettingListener(); // 2026年10月：操作ログのON/OFF設定
   initThemeColorsListener();
   initGeneralTabDefaultsListener();
   initAdminTabDefaultsListener();
@@ -2146,7 +2092,6 @@ function switchToAdminTab(viewName){
   if(viewName==="systemsettings") loadStorageInfo();
   if(viewName==="reservations") ensureReservationsListener();
   if(viewName==="notices") ensureNoticesAdminListener();
-  if(viewName==="bizinfo") refreshBizAutoState();
 }
 document.querySelectorAll(".tab-btn").forEach(btn=>{
   btn.addEventListener("click", ()=>{
@@ -2389,7 +2334,10 @@ function startEditEquipment(eq){
   document.getElementById("eq-total-count").value = eq.totalCount ?? "";
   document.getElementById("eq-unit-price").value = eq.unitPricePerDay ?? "";
   applyEquipmentFormModeUI();
-  document.getElementById("eq-modal").classList.add("show");
+  document.getElementById("eq-save-btn").textContent = "変更を保存";
+  document.getElementById("eq-cancel-edit").style.display = "inline-block";
+  // フォームの表示項目が全部切り替わり終わってから（レイアウトが確定してから）スクロールする
+  scrollToEquipmentFormTop();
 }
 
 document.getElementById("eq-cancel-edit").addEventListener("click", resetEquipmentForm);
@@ -2411,12 +2359,9 @@ function resetEquipmentForm(){
   document.getElementById("eq-active").checked = true;
   applyEquipmentFormModeUI();
   document.getElementById("eq-signage").checked = false;
-  document.getElementById("eq-modal").classList.remove("show");
+  document.getElementById("eq-save-btn").textContent = "追加";
+  document.getElementById("eq-cancel-edit").style.display = "none";
 }
-document.getElementById("eq-add-btn").addEventListener("click", ()=>{
-  resetEquipmentForm();
-  document.getElementById("eq-modal").classList.add("show");
-});
 
 document.getElementById("eq-save-btn").addEventListener("click", async ()=>{
   const name = document.getElementById("eq-name").value.trim();
@@ -2804,13 +2749,192 @@ document.getElementById("res-edit-save-btn")?.addEventListener("click", async ()
   }
 });
 
+/* ============ グループチャット管理（2026年11月） ============
+   データ（Realtime Database）：
+   - chatGroups/<id>        … {name, members:{<メールの.を,に置換したキー>:{email,name}}, createdAt, createdBy}
+   - userGroups/<キー>/<id> … グループ名（メンバー本人が「自分の所属グループ」を知るための索引）
+   - userChats/<キー>/g_<id> … メンバーごとの会話一覧のノード（作成時・追加時に作る。メッセージは messages/g_<id>）
+   - chatAdmins/<キー>      … グループを作れる人（RTDBのルールはFirestoreのadminsを参照できないため、別に持つ）
+   グループの作成・編集・削除は「チャット管理者」のみ（database.rules.json）。 */
+const chatGroupKey = (email)=> (email||"").replace(/\./g, ",");
+let chatGroupsAdminLoaded = false;
+let chatGroupsCache = {}; // {id: {name, members, ...}}
+let chatGroupEditingId = null;
+let chatGroupSelected = new Set(); // 選択中メンバーのメール
+async function loadChatGroupsAdmin(){
+  const statusEl = document.getElementById("chat-group-admin-status");
+  const body = document.getElementById("chat-group-table-body");
+  if(!rtdb){
+    statusEl.textContent = "Realtime Database（databaseURL）が未設定のため、グループチャットは使えません。";
+    return;
+  }
+  try{
+    const snap = await rtdbGet(rtdbRef(rtdb, "chatGroups"));
+    chatGroupsCache = snap.val() || {};
+    statusEl.innerHTML = `<span style="color:var(--ok, #1E6B4F);font-weight:700;">チャット管理者として登録済みです。</span>`;
+    renderChatGroupsTable();
+  }catch(e){
+    // chatAdmins に未登録だと、ルールにより読み取りが拒否される
+    const myKey = chatGroupKey(currentUser.email);
+    statusEl.innerHTML = `<span style="color:var(--danger);font-weight:700;">チャット管理者として登録されていません。</span><br>
+      初回のみ、Firebaseコンソール → Realtime Database → データ で、ルート直下に <code>chatAdmins</code> を作り、
+      <code>${escapeHtml(myKey)}</code> = <code>true</code> を追加してください（database.rules.json を公開済みであることが前提です）。`;
+    body.innerHTML = `<tr><td colspan="4" class="empty">グループ一覧を読み込めません。</td></tr>`;
+  }
+}
+function renderChatGroupsTable(){
+  const body = document.getElementById("chat-group-table-body");
+  body.innerHTML = "";
+  const ids = Object.keys(chatGroupsCache).sort((a,b)=> String(chatGroupsCache[a].name).localeCompare(String(chatGroupsCache[b].name), "ja"));
+  if(ids.length===0){
+    body.innerHTML = `<tr><td colspan="4" class="empty">グループはまだありません。</td></tr>`;
+    return;
+  }
+  ids.forEach(id=>{
+    const g = chatGroupsCache[id];
+    const members = g.members || {};
+    const names = Object.keys(members).map(k=> members[k].name || members[k].email || k);
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${escapeHtml(g.name)}</td><td>${names.length}名</td>
+      <td style="font-size:12px;color:var(--muted);">${escapeHtml(names.slice(0,8).join("、"))}${names.length>8 ? " ほか" : ""}</td>
+      <td style="white-space:nowrap;"><button class="btn btn-ghost" data-act="edit" style="border:1px solid var(--line);">編集</button>
+      <button class="btn btn-ghost" data-act="del" style="border:1px solid var(--line);color:var(--danger);">削除</button></td>`;
+    tr.querySelector('[data-act="edit"]').addEventListener("click", ()=> openChatGroupModal(id));
+    tr.querySelector('[data-act="del"]').addEventListener("click", ()=> deleteChatGroup(id));
+    body.appendChild(tr);
+  });
+}
+function renderChatGroupMemberList(){
+  const list = document.getElementById("chat-group-member-list");
+  const q = (document.getElementById("chat-group-member-search").value || "").trim().toLowerCase();
+  list.innerHTML = "";
+  const roster = employeesAll.filter(e=> !e.hidden && !e.isSharedAccount)
+    .filter(e=> !q || (e.name||"").toLowerCase().includes(q) || (e.email||"").toLowerCase().includes(q));
+  roster.forEach(e=>{
+    const row = document.createElement("label");
+    row.style.cssText = "display:flex;align-items:center;gap:8px;padding:4px 6px;cursor:pointer;";
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.style.width = "auto";
+    cb.checked = chatGroupSelected.has(e.email);
+    cb.addEventListener("change", ()=>{
+      if(cb.checked) chatGroupSelected.add(e.email); else chatGroupSelected.delete(e.email);
+      document.getElementById("chat-group-member-count").textContent = chatGroupSelected.size;
+    });
+    const span = document.createElement("span");
+    span.innerHTML = `${escapeHtml(e.name || e.email)} <span style="font-size:11.5px;color:var(--muted);">${escapeHtml(e.email)}</span>`;
+    row.appendChild(cb); row.appendChild(span);
+    list.appendChild(row);
+  });
+  if(roster.length===0) list.innerHTML = `<div class="empty" style="padding:10px;">該当する社員がいません。</div>`;
+  document.getElementById("chat-group-member-count").textContent = chatGroupSelected.size;
+}
+function openChatGroupModal(id){
+  chatGroupEditingId = id || null;
+  const g = id ? chatGroupsCache[id] : null;
+  document.getElementById("chat-group-modal-title").textContent = id ? "グループを編集" : "グループを作成";
+  document.getElementById("chat-group-name-input").value = g ? g.name : "";
+  document.getElementById("chat-group-member-search").value = "";
+  document.getElementById("chat-group-modal-error").textContent = "";
+  chatGroupSelected = new Set(g ? Object.values(g.members||{}).map(m=>m.email) : []);
+  renderChatGroupMemberList();
+  document.getElementById("chat-group-modal").classList.add("show");
+}
+document.getElementById("chat-group-create-btn")?.addEventListener("click", ()=> openChatGroupModal(null));
+document.getElementById("chat-group-cancel-btn")?.addEventListener("click", ()=> document.getElementById("chat-group-modal").classList.remove("show"));
+document.getElementById("chat-group-member-search")?.addEventListener("input", renderChatGroupMemberList);
+document.getElementById("chat-group-save-btn")?.addEventListener("click", async ()=>{
+  const errEl = document.getElementById("chat-group-modal-error");
+  const name = document.getElementById("chat-group-name-input").value.trim();
+  if(!name){ errEl.textContent = "グループ名を入力してください。"; return; }
+  if(chatGroupSelected.size<2){ errEl.textContent = "メンバーは2名以上選んでください。"; return; }
+  const btn = document.getElementById("chat-group-save-btn");
+  btn.disabled = true;
+  try{
+    const isNew = !chatGroupEditingId;
+    const gid = chatGroupEditingId || rtdbPush(rtdbRef(rtdb, "chatGroups")).key;
+    const old = isNew ? {} : (chatGroupsCache[gid].members || {});
+    const members = {};
+    chatGroupSelected.forEach(email=>{
+      const emp = employeesAll.find(e=>e.email===email);
+      members[chatGroupKey(email)] = { email, name: (emp && emp.name) || email };
+    });
+    const u = {};
+    u[`chatGroups/${gid}/name`] = name;
+    u[`chatGroups/${gid}/members`] = members;
+    if(isNew){
+      u[`chatGroups/${gid}/createdAt`] = rtdbServerTimestamp();
+      u[`chatGroups/${gid}/createdBy`] = currentUser.email;
+    }
+    // 全メンバー：所属索引のグループ名を最新にする（名前変更を反映する）
+    Object.keys(members).forEach(k=>{ u[`userGroups/${k}/${gid}`] = name; });
+    // 新しく加わったメンバー：会話一覧にグループを表示する
+    Object.keys(members).filter(k=>!old[k]).forEach(k=>{
+      u[`userChats/${k}/g_${gid}`] = {
+        group: true, groupId: gid, groupName: name, otherName: name,
+        lastText: "グループに追加されました", lastAt: rtdbServerTimestamp(), lastSenderEmail: "", unread: false
+      };
+    });
+    // 外れたメンバー：所属索引と会話一覧から外す（以後メッセージは読めなくなる）
+    Object.keys(old).filter(k=>!members[k]).forEach(k=>{
+      u[`userGroups/${k}/${gid}`] = null;
+      u[`userChats/${k}/g_${gid}`] = null;
+    });
+    await rtdbUpdate(rtdbRef(rtdb), u);
+    document.getElementById("chat-group-modal").classList.remove("show");
+    toast(isNew ? "グループを作成しました。" : "グループを更新しました。");
+    await loadChatGroupsAdmin();
+  }catch(e){
+    console.error("[グループ保存エラー]", e);
+    errEl.textContent = "保存に失敗しました。チャット管理者として登録されているか、ルールが公開済みかをご確認ください。";
+  }finally{
+    btn.disabled = false;
+  }
+});
+async function deleteChatGroup(id){
+  const g = chatGroupsCache[id];
+  if(!g) return;
+  if(!confirm(`グループ「${g.name}」を削除しますか？\nメッセージも全員分すべて削除され、元に戻せません。`)) return;
+  try{
+    const u = {};
+    u[`chatGroups/${id}`] = null;
+    u[`groupMessages/${id}`] = null;
+    Object.keys(g.members||{}).forEach(k=>{
+      u[`userGroups/${k}/${id}`] = null;
+      u[`userChats/${k}/g_${id}`] = null;
+    });
+    await rtdbUpdate(rtdbRef(rtdb), u);
+    toast("グループを削除しました。");
+    await loadChatGroupsAdmin();
+  }catch(e){
+    console.error("[グループ削除エラー]", e);
+    toast("削除に失敗しました。");
+  }
+}
+// システム管理者（Firestoreのadmins）を、グループを作れる「チャット管理者」（RTDBのchatAdmins）へ同期する。
+// 既に1人以上がチャット管理者として登録済み（＝この操作の権限がある）場合のみ成功する。
+document.getElementById("chat-group-sync-admins-btn")?.addEventListener("click", async ()=>{
+  if(!rtdb){ toast("Realtime Databaseが未設定です。"); return; }
+  try{
+    const u = {};
+    lastAdminEmails.forEach(email=>{ u[`chatAdmins/${chatGroupKey(email)}`] = true; });
+    await rtdbUpdate(rtdbRef(rtdb), u);
+    toast(`システム管理者${lastAdminEmails.length}名をチャット管理者に同期しました。`);
+  }catch(e){
+    toast("同期に失敗しました。先にコンソールでチャット管理者を1人登録してください（上の案内を参照）。");
+  }
+});
+document.querySelector('.tab-btn[data-view="chatsettings"]')?.addEventListener("click", ()=>{
+  if(chatGroupsAdminLoaded) return;
+  chatGroupsAdminLoaded = true;
+  loadChatGroupsAdmin();
+});
+
 /* ============ システム管理者管理 ============ */
 let lastAdminEmails = [];
 function initAdminsListener(){
   onSnapshot(collection(db,"admins"), snap=>{
     lastAdminEmails = sortEmailsByEmployeeNo(snap.docs.map(d=>d.id));
     renderAdminsTable(lastAdminEmails);
-    try{ scheduleBizAutoRecipientSync(); }catch(e){}
   });
 }
 function renderAdminsTable(list){
@@ -3164,22 +3288,12 @@ document.getElementById("cal-work-save-btn").addEventListener("click", async ()=
   const workStart = document.getElementById("cal-work-start-input").value || "08:00";
   const workEnd = document.getElementById("cal-work-end-input").value || "17:00";
   const workBuffer = Number(document.getElementById("cal-work-buffer-input").value) || 0;
+  const timeLeaveSelfSetDisabled = document.getElementById("wb-timeleave-self-set-disabled").checked;
   if(workStart >= workEnd){ toast("終業時刻は始業時刻より後にしてください。"); return; }
   try{
-    await setDoc(doc(db,"app_settings","whereabouts"), { workStartTime: workStart, workEndTime: workEnd, offHoursBufferMin: workBuffer }, { merge:true });
+    await setDoc(doc(db,"app_settings","whereabouts"), { workStartTime: workStart, workEndTime: workEnd, offHoursBufferMin: workBuffer, timeLeaveSelfSetDisabled }, { merge:true });
     toast("定時を保存しました。");
   }catch(e){
-    toast("保存に失敗しました。");
-  }
-});
-// 時間休の自己設定禁止：行き先ステータスカードの一覧の下に移動（2026-10-19）。チェックを変えた時点で保存する
-document.getElementById("wb-timeleave-self-set-disabled").addEventListener("change", async (e)=>{
-  const el = e.currentTarget;
-  try{
-    await setDoc(doc(db,"app_settings","whereabouts"), { timeLeaveSelfSetDisabled: el.checked }, { merge:true });
-    toast("時間休の自己設定の設定を保存しました。");
-  }catch(err){
-    el.checked = !el.checked;
     toast("保存に失敗しました。");
   }
 });
@@ -3237,12 +3351,8 @@ function initSafetySendersListener(){
   });
 }
 function initDepartmentsListener(){
-  onSnapshot(collection(db,"departments"), { includeMetadataChanges:true }, snap=>{
-    if(!(snap.metadata && snap.metadata.fromCache)){ masterSrvLoaded.d = true; scheduleMasterSync(); }
-    const rawList = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    if(masterLastApplied.d === masterCanon(rawList)) return;
-    masterLastApplied.d = masterCanon(rawList);
-    departmentsAll = rawList;
+  onSnapshot(collection(db,"departments"), snap=>{
+    departmentsAll = snap.docs.map(d=>({id:d.id, ...d.data()}));
     departmentsAll.sort((a,b)=> (a.order??0)-(b.order??0));
     renderDepartments();
     renderEmployees();
@@ -3268,8 +3378,8 @@ function renderDepartments(){
     editBtn.addEventListener("click", ()=>{
       editingDeptId = dep.id;
       document.getElementById("dept-name").value = dep.name;
-      document.getElementById("dept-form-title").textContent = "部署を編集：" + dep.name;
-      document.getElementById("dept-modal").classList.add("show");
+      document.getElementById("dept-save-btn").textContent = "変更を保存";
+      document.getElementById("dept-cancel-edit").style.display = "inline-block";
     });
     const delBtn = document.createElement("button");
     delBtn.className = "btn btn-danger"; delBtn.textContent = "削除";
@@ -3287,13 +3397,9 @@ document.getElementById("dept-cancel-edit").addEventListener("click", resetDeptF
 function resetDeptForm(){
   editingDeptId = null;
   document.getElementById("dept-name").value = "";
-  document.getElementById("dept-form-title").textContent = "部署を追加";
-  document.getElementById("dept-modal").classList.remove("show");
+  document.getElementById("dept-save-btn").textContent = "追加";
+  document.getElementById("dept-cancel-edit").style.display = "none";
 }
-document.getElementById("dept-add-btn").addEventListener("click", ()=>{
-  resetDeptForm();
-  document.getElementById("dept-modal").classList.add("show");
-});
 document.getElementById("dept-save-btn").addEventListener("click", async ()=>{
   const name = document.getElementById("dept-name").value.trim();
   if(!name){ toast("部署名を入力してください。"); return; }
@@ -3318,12 +3424,8 @@ document.getElementById("dept-save-btn").addEventListener("click", async ()=>{
 let wbStatusesAll = [];
 let editingStatusId = null;
 function initWbStatusesListener(){
-  onSnapshot(collection(db,"wb_statuses"), { includeMetadataChanges:true }, snap=>{
-    if(!(snap.metadata && snap.metadata.fromCache)){ masterSrvLoaded.s = true; scheduleMasterSync(); }
-    const rawList = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    if(masterLastApplied.s === masterCanon(rawList)) return;
-    masterLastApplied.s = masterCanon(rawList);
-    wbStatusesAll = rawList;
+  onSnapshot(collection(db,"wb_statuses"), snap=>{
+    wbStatusesAll = snap.docs.map(d=>({id:d.id, ...d.data()}));
     wbStatusesAll.sort((a,b)=> (a.order??0)-(b.order??0));
     renderWbStatuses();
   });
@@ -3338,7 +3440,7 @@ function renderWbStatuses(){
   }
   wbStatusesAll.forEach(st=>{
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td style="width:24px;color:var(--muted);">⠿</td><td>${escapeHtml(st.name)}</td><td><span class="color-dot" style="background:${st.color}"></span></td><td style="font-size:12px;color:var(--muted);white-space:nowrap;">${[st.selfSetDisabled ? "自己設定不可" : "", st.afterHours ? "時間外の行き先" : ""].filter(Boolean).join("／")}</td><td class="actions"></td>`;
+    tr.innerHTML = `<td style="width:24px;color:var(--muted);">⠿</td><td>${escapeHtml(st.name)}</td><td><span class="color-dot" style="background:${st.color}"></span></td><td style="font-size:12px;color:var(--muted);white-space:nowrap;">${st.selfSetDisabled ? "自己設定不可" : ""}</td><td class="actions"></td>`;
     makeRowDraggable(tr, st.id, ()=> saveTableOrder("status-table-body","wb_statuses"));
     const editBtn = document.createElement("button");
     editBtn.className = "btn btn-ghost"; editBtn.textContent = "編集";
@@ -3361,7 +3463,6 @@ function openStatusModal(st){
   document.getElementById("status-name").value = st ? st.name : "";
   document.getElementById("status-color").value = (st && st.color) || "#4B5FA3";
   document.getElementById("status-self-set-disabled").checked = !!(st && st.selfSetDisabled);
-  document.getElementById("status-after-hours").checked = !!(st && st.afterHours);
   document.getElementById("status-save-btn").textContent = st ? "変更を保存" : "追加";
   document.getElementById("status-edit-error").textContent = "";
   document.getElementById("status-edit-modal").classList.add("show");
@@ -3376,8 +3477,7 @@ document.getElementById("status-save-btn").addEventListener("click", async ()=>{
   const payload = {
     name,
     color: document.getElementById("status-color").value,
-    selfSetDisabled: document.getElementById("status-self-set-disabled").checked,
-    afterHours: document.getElementById("status-after-hours").checked
+    selfSetDisabled: document.getElementById("status-self-set-disabled").checked
   };
   try{
     if(editingStatusId){
@@ -3492,7 +3592,7 @@ const GENERAL_TAB_ORDER_DEFS = [
   // { id:"contracts", label:"入札" }, // 入札機能の凍結に伴い、タブ並び順設定の対象から除外（2026年10月）
   { id:"bizinfo", label:"業務情報" },
   { id:"checkout", label:"機材" },
-  { id:"visitors", label:"来客・出張" },
+  { id:"visitors", label:"出入予定" },
   { id:"safety", label:"安否確認" },
   { id:"safetyresponse", label:"安否回答" }
 ];
@@ -3507,7 +3607,7 @@ const ADMIN_TAB_ORDER_DEFS = [
   // { id:"contracts", label:"入札管理" }, // 入札機能の凍結に伴い、タブ並び順設定の対象から除外（2026年10月）
   { id:"bizinfo", label:"業務情報管理" },
   { id:"chatsettings", label:"チャット管理" },
-  { id:"visitorsettings", label:"来客・出張管理" },
+  { id:"visitorsettings", label:"出入予定管理" },
   { id:"systemsettings", label:"システム管理" }
 ];
 
@@ -3582,7 +3682,6 @@ function initGeneralTabDefaultsListener(){
     buildDragOrderList("general-tab-order-list", GENERAL_TAB_ORDER_DEFS, data.tabOrder);
     const generalToggleableTabs = [...HIDEABLE_TABS, ...SAFETY_SYSTEM_TOGGLE_TABS];
     const enabledTabs = Array.isArray(data.enabledTabs) ? data.enabledTabs : generalToggleableTabs.map(t=>t.id);
-    systemEnabledTabsForPicker = Array.isArray(data.enabledTabs) ? data.enabledTabs : null;
     const checksEl = document.getElementById("general-enabled-tabs-checks");
     if(checksEl){
       checksEl.innerHTML = "";
@@ -3721,19 +3820,17 @@ function startEditBizInfoCategory(c){
   document.getElementById("bizinfo-cat-form-title").textContent = "カテゴリを編集：" + c.label;
   document.getElementById("bizinfo-cat-label").value = c.label || "";
   document.getElementById("bizinfo-cat-color").value = c.color || "#2E9E8F";
-  document.getElementById("bizinfo-cat-modal").classList.add("show");
+  document.getElementById("bizinfo-cat-save-btn").textContent = "変更を保存";
+  document.getElementById("bizinfo-cat-cancel-edit").style.display = "inline-block";
 }
 function resetBizInfoCategoryForm(){
   editingBizInfoCategoryId = null;
   document.getElementById("bizinfo-cat-form-title").textContent = "カテゴリを追加";
   document.getElementById("bizinfo-cat-label").value = "";
   document.getElementById("bizinfo-cat-color").value = "#2E9E8F";
-  document.getElementById("bizinfo-cat-modal").classList.remove("show");
+  document.getElementById("bizinfo-cat-save-btn").textContent = "追加";
+  document.getElementById("bizinfo-cat-cancel-edit").style.display = "none";
 }
-document.getElementById("bizinfo-cat-add-btn")?.addEventListener("click", ()=>{
-  resetBizInfoCategoryForm();
-  document.getElementById("bizinfo-cat-modal").classList.add("show");
-});
 document.getElementById("bizinfo-cat-cancel-edit")?.addEventListener("click", resetBizInfoCategoryForm);
 document.getElementById("bizinfo-cat-save-btn")?.addEventListener("click", async ()=>{
   const label = document.getElementById("bizinfo-cat-label").value.trim();
@@ -3821,126 +3918,14 @@ function initSingleSessionGuardSettingListener(){
     const data = snap.exists() ? snap.data() : {};
     const enabledInput = document.getElementById("single-session-guard-enabled");
     if(enabledInput) enabledInput.checked = data.enabled !== false; // 未設定時は既定で有効
-    const keepInput = document.getElementById("active-keep-min");
-    const km = Number(data.activeKeepMin);
-    const kmValid = isFinite(km) && km >= 1 && km <= 1440;
-    if(keepInput && document.activeElement !== keepInput) keepInput.value = kmValid ? String(Math.floor(km)) : "30"; // 未設定時は既定30分
-    configureIdle({ minutes: kmValid ? km : undefined });
   }, (err)=>{ console.error("[同時ログイン制限設定取得エラー]", err); });
 }
-document.getElementById("active-keep-save-btn")?.addEventListener("click", async ()=>{
-  const msgEl = document.getElementById("active-keep-save-msg");
-  const v = Number(document.getElementById("active-keep-min").value);
-  if(!isFinite(v) || Math.floor(v) !== v || v < 1 || v > 1440){
-    msgEl.textContent = "1以上1440以下の整数で入力してください。";
-    msgEl.style.color = "var(--danger)";
-    return;
-  }
-  try{
-    await setDoc(doc(db,"app_settings","single_session_guard"), { activeKeepMin: v }, { merge:true });
-    msgEl.textContent = "保存しました。";
-    msgEl.style.color = "var(--muted)";
-  }catch(e){
-    msgEl.textContent = "保存に失敗しました。権限をご確認ください。";
-    msgEl.style.color = "var(--danger)";
-  }
-});
 document.getElementById("single-session-guard-save-btn")?.addEventListener("click", async ()=>{
   const msgEl = document.getElementById("single-session-guard-save-msg");
   const enabled = document.getElementById("single-session-guard-enabled").checked;
   try{
     await setDoc(doc(db,"app_settings","single_session_guard"), { enabled }, { merge:true });
     msgEl.textContent = "保存しました。";
-    msgEl.style.color = "var(--muted)";
-  }catch(e){
-    msgEl.textContent = "保存に失敗しました。権限をご確認ください。";
-    msgEl.style.color = "var(--danger)";
-  }
-});
-
-/* =========================================================
-   操作ログ ON/OFF（トライアル期間の診断用。2026年10月）
-   fs-counter.js が、このapp_settings/activity_logドキュメントをリアルタイムに監視して、
-   ON/OFFを即時反映する（再ログイン不要）。ドキュメントが無いときはOFF（明示的にONにするまで記録しない）。
-   送信先のURL等は firebase-config.js の ACTIVITY_LOG_CONFIG（未設定なら、ONにしても何も送られない）。
-========================================================= */
-function initActivityLogSettingListener(){
-  onSnapshot(doc(db,"app_settings","activity_log"), snap=>{
-    const data = snap.exists() ? snap.data() : {};
-    const input = document.getElementById("activity-log-enabled");
-    if(input) input.checked = data.enabled === true;
-  }, (err)=>{ console.error("[操作ログ設定取得エラー]", err); });
-  // 送信先が未設定かどうかの注記（firebase-config.js に ACTIVITY_LOG_CONFIG が無い古い構成でも、画面が壊れないよう動的に読み込む）
-  import("./firebase-config.js").then(m=>{
-    const c = m && m.ACTIVITY_LOG_CONFIG;
-    const ok = !!(c && c.webAppUrl && !String(c.webAppUrl).startsWith("YOUR_") && c.secret && !String(c.secret).startsWith("YOUR_"));
-    const note = document.getElementById("activity-log-config-note");
-    if(note) note.textContent = ok ? "送信先：設定済み（firebase-config.js）" : "送信先が未設定です（firebase-config.js の ACTIVITY_LOG_CONFIG）。ONにしても、設定されるまでは何も送信されません。";
-    if(ok) refreshActivityLogStat(); // 保存日数・現在の行数を表示
-  }).catch(()=>{});
-}
-// ログ用スプレッドシート側のApps Script（firebase-config.js の ACTIVITY_LOG_CONFIG）に問い合わせる。
-// text/plain で送るのは、Apps Scriptがプリフライトに応答できないため（添付ファイル機能と同じ方式）。
-async function callActivityLogGas(payload){
-  const m = await import("./firebase-config.js");
-  const c = m && m.ACTIVITY_LOG_CONFIG;
-  if(!c || !c.webAppUrl || String(c.webAppUrl).startsWith("YOUR_") || !c.secret || String(c.secret).startsWith("YOUR_")){
-    throw new Error("送信先が未設定です（firebase-config.js の ACTIVITY_LOG_CONFIG）。");
-  }
-  const res = await fetch(c.webAppUrl, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(Object.assign({ secret: c.secret }, payload))
-  });
-  if(!res.ok) throw new Error(`通信に失敗しました（${res.status}）。`);
-  const json = await res.json();
-  if(json.error) throw new Error(json.error === "unauthorized" ? "SECRETが一致しません（firebase-config.js と activity-log.gs の値を確認してください）。" : String(json.error));
-  return json;
-}
-async function refreshActivityLogStat(){
-  const statEl = document.getElementById("activity-log-stat");
-  const input = document.getElementById("activity-log-keepdays");
-  if(!statEl || !input) return;
-  statEl.textContent = "状況を確認中…";
-  try{
-    const r = await callActivityLogGas({ action: "getSettings" });
-    if(document.activeElement !== input) input.value = r.keepDays;
-    statEl.textContent = `現在：${r.keepDays}日分を保存${r.isDefault ? `（未設定のため既定の${r.defaultDays}日）` : ""} ／ 記録 ${Number(r.rows).toLocaleString()}行` +
-      (r.oldest ? ` ／ 最も古い記録：${r.oldest}` : "");
-  }catch(e){
-    statEl.textContent = "状況を取得できませんでした：" + (e && e.message ? e.message : e);
-  }
-}
-document.getElementById("activity-log-stat-refresh-btn")?.addEventListener("click", refreshActivityLogStat);
-document.getElementById("activity-log-keepdays-save-btn")?.addEventListener("click", async ()=>{
-  const msgEl = document.getElementById("activity-log-keepdays-msg");
-  const raw = document.getElementById("activity-log-keepdays").value.trim();
-  const days = Number(raw);
-  if(raw === "" || !Number.isInteger(days) || days < 1 || days > 365){
-    msgEl.textContent = "保存日数は、1以上365以下の整数で指定してください。";
-    msgEl.style.color = "var(--danger)";
-    return;
-  }
-  if(!confirm(`${days}日より古い記録を削除して、以後${days}日分だけを保存します。よろしいですか？（削除した記録は元に戻せません）`)) return;
-  msgEl.textContent = "保存中…";
-  msgEl.style.color = "var(--muted)";
-  try{
-    const r = await callActivityLogGas({ action: "setKeepDays", days });
-    msgEl.textContent = `保存しました（${r.keepDays}日分）。古い記録を${r.deleted}行削除しました。`;
-    msgEl.style.color = "var(--muted)";
-    refreshActivityLogStat();
-  }catch(e){
-    msgEl.textContent = "保存に失敗しました：" + (e && e.message ? e.message : e);
-    msgEl.style.color = "var(--danger)";
-  }
-});
-
-document.getElementById("activity-log-save-btn")?.addEventListener("click", async ()=>{
-  const msgEl = document.getElementById("activity-log-save-msg");
-  const enabled = document.getElementById("activity-log-enabled").checked;
-  try{
-    await setDoc(doc(db,"app_settings","activity_log"), { enabled }, { merge:true });
-    msgEl.textContent = enabled ? "保存しました（記録を開始します）。" : "保存しました（記録を停止します）。";
     msgEl.style.color = "var(--muted)";
   }catch(e){
     msgEl.textContent = "保存に失敗しました。権限をご確認ください。";
@@ -4127,7 +4112,7 @@ const ADMIN_LOGIN_COLLECTIONS = [
   "equipment_categories", "equipment", "admins", "announcement_posters",
   "notice_managers", "announcements", "departments", "wb_statuses",
   "whereabouts_editors", "equipment_managers", "calendar_editors", "calendar_years",
-  "contract_editors", "safety_senders", "visitor_managers",
+  "contract_editors", "safety_senders", "visitor_managers", "visitor_target_officers",
   "business_info_items", "business_info_categories", "employees"
 ];
 document.getElementById("admin-diag-run-btn")?.addEventListener("click", async ()=>{
@@ -4326,7 +4311,6 @@ function initBizInfoListener(){
   }, (err)=>{ console.error("[業務情報取得エラー]", err); });
 }
 function renderBizInfoTable(){
-  try{ renderBizAutoPanel(); }catch(e){ console.error("[自動更新パネル]", e); }
   const addBtn = document.getElementById("bizinfo-add-btn");
   if(addBtn) addBtn.style.display = myAdminPermissions.isAdmin ? "" : "none";
   const catPanel = document.getElementById("bizinfo-cat-panel");
@@ -4335,14 +4319,12 @@ function renderBizInfoTable(){
   if(!body) return;
   body.innerHTML = "";
   const myEmail = (currentUser?.email||"").toLowerCase();
-  // 情報管理者も「自動更新」列を表示するため、設定の取得を開始する
-  if(!bizAutoState && !bizAutoLoading && !myAdminPermissions.isAdmin && isStorageConfigured() && bizInfoItemsAll.some(i=>Array.isArray(i.infoManagers) && i.infoManagers.includes(myEmail))) loadBizAutoState();
   // システム管理者は全件、情報管理者は自分が指定されている項目のみを一覧に表示する
   const visibleItems = myAdminPermissions.isAdmin
     ? bizInfoItemsAll
     : bizInfoItemsAll.filter(item => Array.isArray(item.infoManagers) && item.infoManagers.includes(myEmail));
   if(visibleItems.length===0){
-    body.innerHTML = `<tr><td colspan="7" class="empty">まだ登録されていません。</td></tr>`;
+    body.innerHTML = `<tr><td colspan="6" class="empty">まだ登録されていません。</td></tr>`;
     return;
   }
   visibleItems.forEach(item=>{
@@ -4364,7 +4346,6 @@ function renderBizInfoTable(){
       <td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${cat.color};vertical-align:middle;margin-right:5px;"></span>${escapeHtml(cat.label)}</td>
       <td>${item.enabled!==false ? "有効" : "無効"}</td>
       <td>${item.allowDownload ? "許可" : ""}</td>
-      <td style="font-size:12px;white-space:nowrap;">${bizAutoListCellHtml(item.id)}</td>
       <td class="actions"></td>
     `;
     if(canDrag){
@@ -4389,6 +4370,12 @@ function renderBizInfoTable(){
       }
     }
     const actionsTd = tr.querySelector(".actions");
+    const shortcutBtn = document.createElement("button");
+    shortcutBtn.className = "btn btn-ghost"; shortcutBtn.textContent = "直接修正";
+    shortcutBtn.style.border = "1px solid var(--line)";
+    shortcutBtn.disabled = !canManage;
+    shortcutBtn.addEventListener("click", ()=> openBizInfoEditScreen(item));
+    actionsTd.appendChild(shortcutBtn);
     const editBtn = document.createElement("button");
     editBtn.className = "btn btn-ghost"; editBtn.textContent = "編集";
     editBtn.style.border = "1px solid var(--line)";
@@ -4487,11 +4474,10 @@ function openBizInfoEditModal(item){
   // ファイルの添付欄は追加・編集どちらでも表示する。編集時は未選択なら既存ファイルのまま。
   document.getElementById("bizinfo-modal-dropzone-hint").textContent = item
     ? "ファイルを選び直すと、既存のファイルを削除して置き換えます。未選択なら中身はそのままです。"
-    : "";
+    : "ドロップまたは選択したファイルをアップロードします。";
   resetBizInfoDropzone();
   updateBizInfoModalEditFileBtn();
   document.getElementById("bizinfo-edit-modal").classList.add("show");
-  resetBizAutoModal(editingBizInfoId);
 }
 document.getElementById("bizinfo-add-btn")?.addEventListener("click", ()=> openBizInfoEditModal(null));
 document.getElementById("bizinfo-edit-cancel-btn")?.addEventListener("click", ()=>{
@@ -4518,18 +4504,14 @@ document.getElementById("bizinfo-edit-save-btn")?.addEventListener("click", asyn
       if(pendingBizInfoUpload && oldItem?.fileId && oldItem.fileId !== pendingBizInfoUpload.fileId){
         deleteFileFromStorage(oldItem.fileId); // 失敗しても無視してよい（storage-helper.js側で握りつぶし済み）
       }
-      const autoOk = await saveBizAutoFromModal({ id: editingBizInfoId, name, fileId: pendingBizInfoUpload?.fileId || oldItem?.fileId || "", infoManagers: oldItem?.infoManagers || [] });
-      if(!autoOk) return;
       toast("更新しました。");
     } else {
       if(!pendingBizInfoUpload){ errEl.textContent = "ファイルを追加してください。"; return; }
       const maxOrder = bizInfoItemsAll.reduce((m,i)=>Math.max(m,i.order??0),0);
-      const newRef = await addDoc(collection(db,"business_info_items"), {
+      await addDoc(collection(db,"business_info_items"), {
         name, category, driveUrl: pendingBizInfoUpload.driveUrl, fileId: pendingBizInfoUpload.fileId,
         lastFileName: pendingBizInfoUpload.fileName, enabled, allowDownload, infoManagers: [], order: maxOrder+10
       });
-      const autoOkNew = await saveBizAutoFromModal({ id: newRef.id, name, fileId: pendingBizInfoUpload.fileId, infoManagers: [] });
-      if(!autoOkNew) return;
       toast("追加しました。");
     }
     document.getElementById("bizinfo-edit-modal").classList.remove("show");
@@ -4634,261 +4616,6 @@ document.getElementById("bizinfo-upload-confirm-btn")?.addEventListener("click",
   uploadFileForBizInfo(bizInfoPendingUploadFile);
 });
 
-/* =========================================================
-   業務情報：自動更新（自動更新用PC）の設定
-   設定・実行状況はGoogle Apps Script側に保存（Firestoreは使わない）。
-   自動更新用PCのスクリプトが15分ごとにこの設定を取得して実行する。
-   2026-10-22：設定は業務情報の「追加・編集」モーダルに移した。一覧パネルは状況の表示のみ。
-   失敗・停止の通知先は「その業務情報の管理者（infoManagers）＋システム管理者（admins）」。
-   Apps ScriptはFirestoreを読めないため、保存時／管理画面を開いた時に、すでに読み込み済みの
-   データから宛先メールを設定へ書き込む（Firestoreの追加読み取りは発生しない）。
-========================================================= */
-let bizAutoState = null; // { cfg, status, hb, now }
-let bizAutoLoading = false;
-let bizAutoModalRunNow = ""; // モーダルで「実行を予約」を押したときのトークン（保存で反映）
-function bizAutoFmt(ms){
-  if(!ms) return "—";
-  const d = new Date(ms);
-  return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
-}
-function bizAutoCanUse(){ return !!(myAdminPermissions.isAdmin && isStorageConfigured()); }
-// 追加・編集モーダルの自動更新欄：システム管理者は全項目、情報管理者は自分が管理者の項目のみ（2026-10-22）
-function bizAutoCanUseForId(itemId){
-  if(!isStorageConfigured()) return false;
-  if(myAdminPermissions.isAdmin) return true;
-  if(!itemId) return false;
-  const myEmail = (currentUser?.email||"").toLowerCase();
-  const it = bizInfoItemsAll.find(i=>i.id===itemId);
-  return !!(it && Array.isArray(it.infoManagers) && it.infoManagers.includes(myEmail));
-}
-async function loadBizAutoState(){
-  if(bizAutoLoading) return;
-  bizAutoLoading = true;
-  const msg = document.getElementById("bizauto-msg");
-  try{
-    bizAutoState = await autoGetState();
-    renderBizAutoPanel();
-    try{ renderBizInfoTable(); }catch(e){ console.error("[業務情報一覧の再描画]", e); }
-    fillBizAutoModal();
-    if(msg) msg.textContent = "";
-  }catch(e){
-    if(msg){ msg.textContent = "状態の取得に失敗しました：" + (e.message||""); msg.style.color = "var(--danger)"; }
-  }finally{
-    bizAutoLoading = false;
-  }
-}
-// 業務情報一覧の「自動更新」列の表示（例：毎日 01:00／12時間ごと／停止中（毎日 01:00））
-function bizAutoListText(itemId){
-  const t = bizAutoState && bizAutoState.cfg && bizAutoState.cfg.targets ? bizAutoState.cfg.targets[itemId] : null;
-  if(!t || !t.path) return "";
-  const sched = bizAutoSchedText(t);
-  return t.enabled === false ? `停止中（${sched}）` : sched;
-}
-// 一覧の「自動更新」列：1行目＝タイミング、2行目＝最終結果（日時・状態）。失敗は赤字
-function bizAutoListCellHtml(itemId){
-  const line1 = bizAutoListText(itemId);
-  if(!line1) return "";
-  const st = (bizAutoState && bizAutoState.status && bizAutoState.status[itemId]) || {};
-  let line2 = "";
-  if(st.lastAttemptAt){
-    const isErr = st.lastResult === "error";
-    const label = isErr ? "失敗" : (st.lastResult==="unchanged" ? "更新なし" : "成功");
-    line2 = `<div style="font-size:11px;margin-top:2px;${isErr?"color:var(--danger);":"color:var(--muted);"}">${escapeHtml(bizAutoFmt(st.lastAttemptAt))} ${label}</div>`;
-  }
-  return escapeHtml(line1) + line2;
-}
-function bizAutoSchedText(t){
-  return t.mode === "interval" ? `${Number(t.hours)||24}時間ごと` : `毎日 ${t.time||"08:30"}`;
-}
-// 状況パネルは廃止（2026-10-23）。最終結果は業務情報一覧の「自動更新」列に表示する。
-// ここでは、設定の取得と宛先の同期だけを行う。
-// 「業務情報一覧」見出しの横に、自動更新用PCからの最終連絡を小さく表示する（システム管理者のみ）
-function renderBizAutoHb(){
-  const el = document.getElementById("bizauto-hb");
-  if(!el) return;
-  if(!bizAutoCanUse() || !bizAutoState){ el.textContent = ""; return; }
-  const hb = bizAutoState.hb;
-  if(!hb || !hb.at){
-    el.innerHTML = `<span style="color:var(--muted);">自動更新用PCからの連絡：まだありません</span>`;
-    return;
-  }
-  const min = Math.round((bizAutoState.now - hb.at)/60000);
-  const stale = min >= 60;
-  el.innerHTML = `<span style="color:${stale?"var(--danger)":"var(--muted)"};">自動更新用PCからの最終連絡：${min<1?"1分以内":min+"分前"}（${escapeHtml(hb.host||"")}）${stale?" ← 連絡が途絶えています":""}</span>`;
-}
-function renderBizAutoPanel(){
-  renderBizAutoHb();
-  if(!bizAutoCanUse()) return;
-  if(!bizAutoState){ loadBizAutoState(); return; }
-  scheduleBizAutoRecipientSync();
-}
-// 「業務情報管理」タブを開くたびに最新の状態を取り直す（Apps Scriptへの問い合わせのみ。Firestoreは読まない）
-function refreshBizAutoState(){
-  const myEmail = (currentUser?.email||"").toLowerCase();
-  const isMgr = bizInfoItemsAll.some(i=>Array.isArray(i.infoManagers) && i.infoManagers.includes(myEmail));
-  if(!isStorageConfigured() || !(myAdminPermissions.isAdmin || isMgr)) return;
-  loadBizAutoState();
-}
-/* ---- 通知先（管理者＋システム管理者）の作成と同期 ---- */
-function bizAutoNormEmails(list){
-  const set = new Set();
-  (Array.isArray(list)?list:[]).forEach(e=>{ const v = String(e||"").trim().toLowerCase(); if(/^[^@\s]+@[^@\s]+$/.test(v)) set.add(v); });
-  return [...set].sort();
-}
-function bizAutoRecipients(item){
-  return bizAutoNormEmails([...(Array.isArray(item.infoManagers)?item.infoManagers:[]), ...lastAdminEmails]);
-}
-// overrideItem: {id,name,fileId,infoManagers}（モーダルで保存した項目）。overrideTarget: 設定内容。nullなら自動更新を解除。
-function buildBizAutoConfig(overrideItem, overrideTarget){
-  // 情報管理者（システム管理者でない人）が保存するときは、自分の項目の分だけを差し替え、他の項目・管理者一覧は取得済みの設定のまま残す
-  if(!myAdminPermissions.isAdmin){
-    const c = (bizAutoState && bizAutoState.cfg) || {};
-    const targets = { ...(c.targets || {}) };
-    if(overrideTarget && overrideTarget.path){
-      targets[overrideItem.id] = { ...overrideTarget, name: overrideItem.name||"",
-        notifyTo: bizAutoNormEmails([...(overrideItem.infoManagers||[]), ...(c.adminEmails||[])]) };
-    } else {
-      delete targets[overrideItem.id];
-    }
-    return { adminEmails: bizAutoNormEmails(c.adminEmails), targets };
-  }
-  const old = (bizAutoState && bizAutoState.cfg && bizAutoState.cfg.targets) || {};
-  const items = bizInfoItemsAll.filter(i=>!overrideItem || i.id!==overrideItem.id);
-  if(overrideItem) items.push(overrideItem);
-  const targets = {};
-  items.forEach(item=>{
-    if(!item.fileId) return;
-    const t = (overrideItem && item.id===overrideItem.id) ? overrideTarget : old[item.id];
-    if(!t || !t.path) return;
-    targets[item.id] = { ...t, name: item.name||"", notifyTo: bizAutoRecipients(item) };
-  });
-  return { adminEmails: bizAutoNormEmails(lastAdminEmails), targets };
-}
-let bizAutoSyncTimer = null, bizAutoSyncing = false;
-function scheduleBizAutoRecipientSync(){
-  clearTimeout(bizAutoSyncTimer);
-  bizAutoSyncTimer = setTimeout(syncBizAutoRecipients, 3000);
-}
-// 管理者の追加・削除、システム管理者の変更があったとき、Apps Script側の宛先を最新にする
-async function syncBizAutoRecipients(){
-  if(bizAutoSyncing || !bizAutoState || !bizAutoCanUse()) return;
-  if(!lastAdminEmails.length || !bizInfoItemsAll.length) return; // 読み込み前に空で上書きしない
-  const cfg = bizAutoState.cfg || { targets:{} };
-  const next = buildBizAutoConfig(null, null);
-  const same = (a,b)=> JSON.stringify(bizAutoNormEmails(a)) === JSON.stringify(bizAutoNormEmails(b));
-  let changed = !same(cfg.adminEmails, next.adminEmails);
-  Object.keys(next.targets).forEach(id=>{ if(!same((cfg.targets||{})[id]?.notifyTo, next.targets[id].notifyTo)) changed = true; });
-  if(!changed) return;
-  bizAutoSyncing = true;
-  try{
-    await autoSaveConfig(next);
-    bizAutoState = null;
-    await loadBizAutoState();
-  }catch(e){
-    console.error("[自動更新：通知先の同期エラー]", e);
-  }finally{
-    bizAutoSyncing = false;
-  }
-}
-
-/* ---- 追加・編集モーダルの「自動更新」欄 ---- */
-let bizAutoModalFilledFor = undefined; // 入力済みにした業務情報ID（nullは追加）。ユーザーの入力を上書きしないため
-function bizAutoModalSyncMode(){
-  const iv = document.getElementById("bizauto-mode-select").value === "interval";
-  document.getElementById("bizauto-time-input").style.display = iv ? "none" : "";
-  document.getElementById("bizauto-hours-wrap").style.display = iv ? "" : "none";
-}
-function resetBizAutoModal(itemId){
-  bizAutoModalRunNow = "";
-  bizAutoModalFilledFor = undefined;
-  const sec = document.getElementById("bizauto-modal-section");
-  if(!sec) return;
-  const canUse = bizAutoCanUseForId(itemId);
-  sec.style.display = canUse ? "" : "none";
-  document.getElementById("bizauto-runnow-btn").style.display = canUse ? "" : "none";
-  document.getElementById("bizauto-path-input").value = "";
-  document.getElementById("bizauto-mode-select").value = "daily";
-  document.getElementById("bizauto-time-input").value = "08:30";
-  document.getElementById("bizauto-hours-input").value = 24;
-  const cb = document.getElementById("bizauto-enabled-input"); cb.checked = false; cb.disabled = true;
-  document.getElementById("bizauto-modal-status").textContent = "";
-  bizAutoModalSyncMode();
-  if(!canUse) return;
-  if(bizAutoState) fillBizAutoModal(); else loadBizAutoState();
-}
-function fillBizAutoModal(){
-  const modal = document.getElementById("bizinfo-edit-modal");
-  if(!modal || !modal.classList.contains("show") || !bizAutoState || !bizAutoCanUseForId(editingBizInfoId)) return;
-  if(bizAutoModalFilledFor === (editingBizInfoId||null)) return;
-  bizAutoModalFilledFor = editingBizInfoId || null;
-  if(!editingBizInfoId) return; // 追加時は空欄のまま
-  const t = ((bizAutoState.cfg && bizAutoState.cfg.targets) || {})[editingBizInfoId];
-  const st = (bizAutoState.status || {})[editingBizInfoId] || {};
-  if(t){
-    document.getElementById("bizauto-path-input").value = t.path || "";
-    document.getElementById("bizauto-mode-select").value = t.mode === "interval" ? "interval" : "daily";
-    document.getElementById("bizauto-time-input").value = t.time || "08:30";
-    document.getElementById("bizauto-hours-input").value = Number(t.hours) || 24;
-    const cb = document.getElementById("bizauto-enabled-input");
-    cb.disabled = !t.path; cb.checked = !!t.path && t.enabled !== false;
-    bizAutoModalSyncMode();
-  }
-  if(st.lastAttemptAt){
-    const r = st.lastResult === "error" ? "失敗" : (st.lastResult==="unchanged" ? "更新なし" : "成功");
-    document.getElementById("bizauto-modal-status").textContent = `最終結果：${bizAutoFmt(st.lastAttemptAt)} ${r}${st.lastResult==="error" ? "（"+(st.lastMessage||"")+"）" : ""}`;
-  }
-}
-document.getElementById("bizauto-mode-select")?.addEventListener("change", bizAutoModalSyncMode);
-document.getElementById("bizauto-path-input")?.addEventListener("input", ()=>{
-  const has = document.getElementById("bizauto-path-input").value.trim() !== "";
-  const cb = document.getElementById("bizauto-enabled-input");
-  if(has && cb.disabled){ cb.disabled = false; cb.checked = true; }
-  if(!has){ cb.checked = false; cb.disabled = true; }
-});
-// 「予定前実行」：保存処理も合わせて行い、自動更新用PCが次に確認に来た時（15分以内）に実行させる
-document.getElementById("bizauto-runnow-btn")?.addEventListener("click", ()=>{
-  if(!document.getElementById("bizauto-path-input").value.trim()){
-    document.getElementById("bizinfo-edit-error").textContent = "先に元ファイルのパスを入力してください。";
-    return;
-  }
-  bizAutoModalRunNow = String(Date.now());
-  document.getElementById("bizinfo-edit-save-btn").click();
-});
-// モーダルの「保存」から呼ぶ。成功（または変更なし）ならtrue。
-async function saveBizAutoFromModal(itemLike){
-  const sec = document.getElementById("bizauto-modal-section");
-  if(!sec || sec.style.display === "none" || !bizAutoCanUseForId(itemLike.id)) return true;
-  const errEl = document.getElementById("bizinfo-edit-error");
-  try{
-    if(!bizAutoState) await loadBizAutoState();
-    if(!bizAutoState) throw new Error("現在の設定を取得できませんでした");
-    if(bizAutoModalFilledFor === undefined) return true; // 入力欄に既存設定を反映する前なら触らない
-    const path = document.getElementById("bizauto-path-input").value.trim();
-    const old = ((bizAutoState.cfg && bizAutoState.cfg.targets) || {})[itemLike.id];
-    let target = null;
-    if(path){
-      if(!itemLike.fileId) throw new Error("先にファイルを登録してください");
-      target = {
-        fileId: itemLike.fileId, path,
-        mode: document.getElementById("bizauto-mode-select").value,
-        time: document.getElementById("bizauto-time-input").value || "08:30",
-        hours: Number(document.getElementById("bizauto-hours-input").value) || 24,
-        enabled: document.getElementById("bizauto-enabled-input").checked,
-        runNowToken: bizAutoModalRunNow || (old && old.runNowToken) || ""
-      };
-    }
-    if(!target && !old) return true;
-    const next = buildBizAutoConfig(itemLike, target);
-    await autoSaveConfig(next);
-    bizAutoState = null;
-    loadBizAutoState();
-    return true;
-  }catch(e){
-    if(errEl) errEl.textContent = "業務情報は保存しましたが、自動更新の設定の保存に失敗しました：" + (e.message||"");
-    return false;
-  }
-}
-
 let lastContractEditorEmails = [];
 function initContractEditorsListener(){
   onSnapshot(collection(db,"contract_editors"), snap=>{
@@ -4905,29 +4632,75 @@ function initVisitorManagersListener(){
 }
 
 /* ============================================================
-   来客・出張管理（自動削除までの日数）
+   出入予定管理（役員予定の対象社員・自動削除までの日数）
 ============================================================ */
+let lastVisitorTargetOfficerEmails = [];
+function initVisitorTargetOfficersAdminListener(){
+  onSnapshot(collection(db,"visitor_target_officers"), snap=>{
+    lastVisitorTargetOfficerEmails = sortEmailsByEmployeeNo(snap.docs.map(d=>d.id));
+    renderVisitorTargetOfficerChecks();
+  });
+}
+function renderVisitorTargetOfficerChecks(){
+  const el = document.getElementById("visitor-target-officer-checks");
+  if(!el) return;
+  // 所属＝「役員」の社員のみを候補にする
+  const officerDeptIds = departmentsAll.filter(d=>d.name==="役員").map(d=>d.id);
+  const roster = employeesAll.filter(e=>!e.hidden && !e.isSharedAccount && empDepartmentsAdmin(e).some(id=>officerDeptIds.includes(id)));
+  el.innerHTML = "";
+  if(officerDeptIds.length===0){
+    el.innerHTML = `<span style="font-size:12.5px;color:var(--muted);">「ユーザー管理」タブに所属「役員」が登録されていません。先に部署を登録してください。</span>`;
+    return;
+  }
+  if(roster.length===0){
+    el.innerHTML = `<span style="font-size:12.5px;color:var(--muted);">所属「役員」の社員がいません。</span>`;
+    return;
+  }
+  roster.forEach(emp=>{
+    const label = document.createElement("label");
+    label.style.cssText = "display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;";
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.style.width = "auto";
+    cb.checked = lastVisitorTargetOfficerEmails.includes(emp.email);
+    cb.className = "visitor-target-officer-check";
+    cb.value = emp.email;
+    label.appendChild(cb);
+    label.appendChild(document.createTextNode(emp.name || emp.email));
+    el.appendChild(label);
+  });
+}
+document.getElementById("visitor-target-officer-save-btn")?.addEventListener("click", async ()=>{
+  const msgEl = document.getElementById("visitor-target-officer-save-msg");
+  const checkedEmails = [...document.querySelectorAll(".visitor-target-officer-check:checked")].map(cb=>cb.value);
+  const toAdd = checkedEmails.filter(e=> !lastVisitorTargetOfficerEmails.includes(e));
+  const toRemove = lastVisitorTargetOfficerEmails.filter(e=> !checkedEmails.includes(e));
+  try{
+    for(const email of toAdd){
+      await setDoc(doc(db,"visitor_target_officers", email), { addedBy: currentUser.email, addedAt: new Date().toISOString() });
+    }
+    for(const email of toRemove){
+      await deleteDoc(doc(db,"visitor_target_officers", email));
+    }
+    msgEl.textContent = "保存しました。";
+    msgEl.style.color = "var(--muted)";
+  }catch(e){
+    msgEl.textContent = "保存に失敗しました。権限をご確認ください。";
+    msgEl.style.color = "var(--danger)";
+  }
+});
 function initVisitorCleanupSettingsListener(){
   onSnapshot(doc(db,"app_settings","visitor_cleanup"), snap=>{
-    const days = (snap.exists() && snap.data().days) ? snap.data().days : 1;
+    const days = (snap.exists() && snap.data().days) ? snap.data().days : 14;
     const input = document.getElementById("visitor-cleanup-days-input");
     if(input && document.activeElement !== input) input.value = days;
-  }, (err)=>{ console.error("[来客・出張：削除日数取得エラー]", err); });
+  }, (err)=>{ console.error("[出入予定：削除日数取得エラー]", err); });
 }
 document.getElementById("visitor-cleanup-days-save-btn")?.addEventListener("click", async ()=>{
   const msgEl = document.getElementById("visitor-cleanup-days-save-msg");
-  // 2026年10月：以前は不正な値（0・空欄など）を黙って14に置き換えたうえで「保存しました」と表示していたため、
-  // 実際の保存値と画面の表示が食い違っていた。1以上の整数以外は保存せず、エラーを表示する。
-  const rawDays = document.getElementById("visitor-cleanup-days-input").value.trim();
-  const days = Number(rawDays);
-  if(rawDays === "" || !Number.isInteger(days) || days < 1){
-    msgEl.textContent = "1以上の整数を入力してください（1＝予定の最終日の翌日に削除）。保存していません。";
-    msgEl.style.color = "var(--danger)";
-    return;
-  }
+  const days = Math.max(1, Number(document.getElementById("visitor-cleanup-days-input").value) || 14);
   try{
     await setDoc(doc(db,"app_settings","visitor_cleanup"), { days }, { merge:true });
-    msgEl.textContent = `保存しました（${days}日）。`;
+    msgEl.textContent = "保存しました。";
     msgEl.style.color = "var(--muted)";
   }catch(e){
     msgEl.textContent = "保存に失敗しました。権限をご確認ください。";
@@ -5136,8 +4909,6 @@ async function deleteCalendarYear(yearStr){
     try{ await deleteDoc(doc(db,"calendar_days", dateStr)); }catch(e){ /* 無視して続行 */ }
   }
   await deleteDoc(doc(db,"calendar_years", yearStr));
-  // 2026-10-13：公開カレンダーの年度まとめドキュメント（index.html側が作成する）も一緒に消す
-  try{ await deleteDoc(doc(db,"calendar_days_published", `_bundle_${yearStr}`)); }catch(e){ /* 無ければ無視 */ }
 }
 
 
@@ -5180,9 +4951,6 @@ document.getElementById("cal-seed-btn").addEventListener("click", async ()=>{
 
   if(!confirm(`${year}年度（${year}/4/1〜${year+1}/3/31）の初期データを作成します。既存のデータは上書きされます。よろしいですか？`)) return;
   const statusEl = document.getElementById("cal-seed-status");
-  // 2026-10-13：初期データの作成は公開用の日別ドキュメントを上書きするため、古い年度まとめドキュメントは先に消しておく
-  // （残すと、版数が変わらないまま古い内容が一般社員に表示され続けてしまう）。次回の公開操作で作り直される。
-  try{ await deleteDoc(doc(db,"calendar_days_published", `_bundle_${yearStr}`)); }catch(e){ /* 無ければ無視 */ }
   statusEl.textContent = "祝日情報を取得中…";
   const { map: holidaysMap, ok: holidaysOk } = await fetchNationalHolidays(year);
   const start = new Date(year,3,1);
@@ -5237,132 +5005,9 @@ document.getElementById("cal-seed-btn").addEventListener("click", async ()=>{
    ユーザー管理：社員一覧（氏名・所属・並び順）
 ============================================================ */
 let employeesAll = [];
-/* ------------------------------------------------------------
-   社員名簿のまとめドキュメント（wb_presets/_roster）の自動同期（2026-10-13）
-   一般画面（index.html）は、employees コレクション全件（約57件）ではなく、このまとめ1件を購読する。
-   管理画面は employees を常時監視しているので、その内容とまとめを比べ、違っていれば作り直す。
-   （氏名・所属・社員番号・並び順・非表示・共用アカウント・行き先状態のどれかが変わった時だけ書き込む）
-   ・サーバーから届いた確定データでのみ比較する（キャッシュ由来の途中経過では書かない）
-   ・短時間に続けて変わった場合に備え、2.5秒待ってから最新の内容で比較する
-   ・URLに ?diet=0 を付けて開いた場合は同期しない（従来動作の確認用）
------------------------------------------------------------- */
-const ROSTER_DOC_ID = "_roster";
-const ROSTER_MAX_BYTES = 900000;
-const ROSTER_MAX_MEMBERS = 1000;   // 索引エントリ上限（1ドキュメント40,000件。1人あたり約32件）に対する安全弁
-const ROSTER_FIELDS = ["employeeNo","name","department","departments","order","hidden","isSharedAccount",
-  "status","note","statusUpdatedAt","statusUpdatedBy","timeLeaveDate","timeLeaveStart","timeLeaveEnd","timeLeaveType",
-  "afterHours","afterHoursStatus","afterHoursNote","afterHoursAt"];
-const ROSTER_SYNC_ENABLED = (()=>{ try{ return new URLSearchParams(location.search).get("diet") !== "0"; }catch(e){ return true; } })();
-function rosterKey(email){ return String(email).replace(/%/g,"%25").replace(/\./g,"%2E"); }
-function rosterEntryFromData(email, data){
-  const o = { email };
-  ROSTER_FIELDS.forEach(f=>{ if(data[f] !== undefined) o[f] = data[f]; });
-  return o;
-}
-function rosterCanon(v){
-  if(Array.isArray(v)) return "[" + v.map(rosterCanon).join(",") + "]";
-  if(v && typeof v === "object"){
-    return "{" + Object.keys(v).sort().filter(k=>v[k] !== undefined).map(k=>JSON.stringify(k) + ":" + rosterCanon(v[k])).join(",") + "}";
-  }
-  return JSON.stringify(v === undefined ? null : v);
-}
-let rosterDocData = null, rosterDocLoaded = false, rosterEmployeesFromServer = false;
-let rosterSyncTimer = null, rosterSyncBusy = false;
-function scheduleRosterSync(){
-  if(!ROSTER_SYNC_ENABLED) return;
-  clearTimeout(rosterSyncTimer);
-  rosterSyncTimer = setTimeout(syncRosterDoc, 2500);
-}
-async function syncRosterDoc(){
-  if(rosterSyncBusy){ scheduleRosterSync(); return; }
-  if(!rosterDocLoaded || !rosterEmployeesFromServer || employeesAll.length === 0 || !currentUser) return;
-  const members = {};
-  employeesAll.forEach(e=>{ if(e.email) members[rosterKey(e.email)] = rosterEntryFromData(e.email, e); });
-  const stored = (rosterDocData && rosterDocData.members && typeof rosterDocData.members === "object") ? rosterDocData.members : null;
-  if(stored && rosterCanon(stored) === rosterCanon(members)) return;   // 同じ内容なら書き込まない
-  const payload = { members, v: Date.now(), count: Object.keys(members).length, updatedBy: currentUser.email };
-  const bytes = new TextEncoder().encode(JSON.stringify(payload)).length;
-  if(bytes > ROSTER_MAX_BYTES || Object.keys(members).length > ROSTER_MAX_MEMBERS){ console.warn("[社員名簿まとめ] 大きすぎるため作成しません", bytes); return; }
-  rosterSyncBusy = true;
-  try{
-    await setDoc(doc(db,"wb_presets", ROSTER_DOC_ID), payload);
-    toast("社員名簿のまとめを更新しました。");
-  }catch(e){
-    console.error("[社員名簿まとめ更新エラー]", e);
-  }finally{
-    rosterSyncBusy = false;
-  }
-}
-/* ------------------------------------------------------------
-   マスターデータのまとめドキュメント（master_bundle/main）の自動同期（2026-10-15）
-   所属・行き先ステータス・設備カテゴリを1ドキュメントにまとめ、一般画面（index.html）はそれ1件を購読する。
-   この管理画面は3コレクションを常時監視しているので、内容がまとめと違っていれば作り直す。
-   （サーバーから届いた確定データでのみ比較／2.5秒待って最新で比較／3つとも空でない時だけ作成／?diet=0では同期しない）
------------------------------------------------------------- */
-function masterCanon(v){
-  if(Array.isArray(v)) return "[" + v.map(masterCanon).join(",") + "]";
-  if(v && typeof v === "object"){
-    if(typeof v.toMillis === "function") return "T" + v.toMillis();
-    return "{" + Object.keys(v).sort().filter(k=>v[k] !== undefined).map(k=>JSON.stringify(k) + ":" + masterCanon(v[k])).join(",") + "}";
-  }
-  return JSON.stringify(v === undefined ? null : v);
-}
-const MASTER_BUNDLE_MAX_BYTES = 900000;
-let masterSrvLoaded = { d:false, s:false, c:false };
-let masterLastApplied = { d:null, s:null, c:null };
-let masterBundleDocData = null, masterBundleDocLoaded = false, masterSyncTimer = null, masterSyncBusy = false;
-function scheduleMasterSync(){
-  if(!ROSTER_SYNC_ENABLED) return;
-  clearTimeout(masterSyncTimer);
-  masterSyncTimer = setTimeout(syncMasterBundle, 2500);
-}
-async function syncMasterBundle(){
-  if(masterSyncBusy){ scheduleMasterSync(); return; }
-  if(!masterBundleDocLoaded || !(masterSrvLoaded.d && masterSrvLoaded.s && masterSrvLoaded.c) || !currentUser) return;
-  if(departmentsAll.length === 0 || wbStatusesAll.length === 0 || categoriesAll.length === 0) return;
-  const strip = a => a.map(x=>({ ...x }));
-  const body = { departments:strip(departmentsAll), wbStatuses:strip(wbStatusesAll), categories:strip(categoriesAll) };
-  const stored = masterBundleDocData;
-  if(stored && masterCanon({ departments:stored.departments, wbStatuses:stored.wbStatuses, categories:stored.categories }) === masterCanon(body)) return;
-  const payload = { ...body, v: Date.now(), counts:{ departments:body.departments.length, wbStatuses:body.wbStatuses.length, categories:body.categories.length }, updatedBy: currentUser.email };
-  if(new TextEncoder().encode(JSON.stringify(payload)).length > MASTER_BUNDLE_MAX_BYTES){ console.warn("[マスターまとめ] 大きすぎるため作成しません"); return; }
-  masterSyncBusy = true;
-  try{
-    await setDoc(doc(db,"master_bundle","main"), payload);
-    toast("マスターデータのまとめを更新しました。");
-  }catch(e){
-    console.error("[マスターまとめ更新エラー]", e);
-  }finally{
-    masterSyncBusy = false;
-  }
-}
-function initMasterBundleWatcher(){
-  if(!ROSTER_SYNC_ENABLED) return;
-  onSnapshot(doc(db,"master_bundle","main"), { includeMetadataChanges:true }, snap=>{
-    if(snap.metadata && snap.metadata.fromCache) return;
-    masterBundleDocData = snap.exists() ? snap.data() : null;
-    masterBundleDocLoaded = true;
-    scheduleMasterSync();
-  }, (err)=>{ console.error("[マスターまとめ監視エラー]", err); });
-}
-function initRosterDocWatcher(){
-  if(!ROSTER_SYNC_ENABLED) return;
-  // includeMetadataChanges：キャッシュが温まっていると、最初の結果が「キャッシュ由来」で届き、
-  // サーバーの確認結果が同じ内容だと追加のスナップショットが来ない。メタデータ変更も受け取ることで、
-  // 「サーバー確定」の通知を確実に受け取る（読み取り課金は増えない）。
-  onSnapshot(doc(db,"wb_presets", ROSTER_DOC_ID), { includeMetadataChanges:true }, snap=>{
-    if(snap.metadata && snap.metadata.fromCache) return;   // サーバーの確定値だけで判断する
-    rosterDocData = snap.exists() ? snap.data() : null;
-    rosterDocLoaded = true;
-    scheduleRosterSync();
-  }, (err)=>{ console.error("[社員名簿まとめ監視エラー]", err); });
-}
 function initEmployeesListener(){
-  initMasterBundleWatcher();
-  initRosterDocWatcher();
-  onSnapshot(collection(db,"employees"), { includeMetadataChanges:true }, snap=>{
+  onSnapshot(collection(db,"employees"), snap=>{
     employeesAll = snap.docs.map(d=>({email:d.id, ...d.data()}));
-    if(!(snap.metadata && snap.metadata.fromCache)){ rosterEmployeesFromServer = true; scheduleRosterSync(); }
     // 初期状態は社員番号順。ただし「行き先」の事前設定画面（index.html）で表示順（社員のorder）を
     // 変更した場合は、そちらが最優先される（社員番号順は、まだ並び替えていない社員だけのフォールバック）。
     // ここでソートしておくことで、この一覧・権限保持者一覧・各種マトリクス等、employeesAllを参照する
@@ -5388,6 +5033,7 @@ function initEmployeesListener(){
     renderWbEditors(lastWbEditorEmails);
     renderCalendarEditors(lastCalEditorEmails);
     renderNoticesAdminTable(noticesAllAdmin);
+    renderVisitorTargetOfficerChecks();
   });
 }
 function departmentSortIndex(id){
@@ -5423,7 +5069,7 @@ function sortEmailsByEmployeeNo(emails){
 // 2026年10月：ログイン時の権限チェック高速化のため、権限コレクション（admins等）への付与・削除の
 // たびに、employees/{email}ドキュメントにも同じ内容をミラーしたフラグを書き込む。
 // 権限の正はあくまで各コレクション自身であり、このフラグはindex.html側のログイン時読み取りを
-// 減らすための複製に過ぎない（index.html側のpermsMigratedV2関連の処理を参照）。
+// 減らすための複製に過ぎない（index.html側のpermsMigrated関連の処理を参照）。
 const PERMISSION_FIELD_MAP = {
   admins: "permAdmin",
   announcement_posters: "permPoster",
@@ -5453,7 +5099,7 @@ async function setPermission(collection, email, granted){
   const field = PERMISSION_FIELD_MAP[collection];
   if(field){
     // ミラー書き込みが失敗しても、権限コレクション自体（正データ）は既に更新済みなので致命的ではない。
-    // 次回そのユーザーがログインした際、permsMigratedV2が立っていなければ従来通り9コレクションを
+    // 次回そのユーザーがログインした際、permsMigratedが立っていなければ従来通り9コレクションを
     // 読みに行くフォールバックがindex.html側にあるため、最終的には整合する。
     try{ await setDoc(doc(db,"employees", email), { [field]: granted }, { merge:true }); }catch(e){ /* 上記コメント参照 */ }
   }
@@ -5470,7 +5116,7 @@ const PERMISSION_DEFS = [
   // { collection: "contract_editors", label: "入札編集権限", getList: ()=> lastContractEditorEmails },
   { collection: "calendar_editors", label: "カレンダー編集権限", getList: ()=> lastCalEditorEmails },
   { collection: "safety_senders", label: "安否確認発信権限", getList: ()=> lastSafetySenderEmails },
-  { collection: "visitor_managers", label: "来客・出張管理権限", getList: ()=> lastVisitorManagerEmails }
+  { collection: "visitor_managers", label: "出入予定管理権限", getList: ()=> lastVisitorManagerEmails }
 ];
 
 /* ============================================================
@@ -5580,28 +5226,17 @@ const HIDEABLE_TABS = [
   { id:"chat", label:"チャット" },
   { id:"reserve", label:"予約" },
   { id:"checkout", label:"機材" },
-  { id:"visitors", label:"来客・出張" },
+  { id:"visitors", label:"出入予定" },
   // { id:"contracts", label:"入札" }, // 入札機能の凍結に伴い、個人ごとの表示タブ設定の対象から除外（2026年10月）
   { id:"bizinfo", label:"業務情報" }
 ];
 // タブ本体に加えて、「業務情報」の中の各ピル（登録済みの各業務情報）も個別にON/OFFできるようにする
 function getFullHideableList(){
-  // システム管理で無効にされたタブは、個人のタブ設定の選択肢（編集ダイアログ・表形式）に出さない。
-  // 「業務情報」自体が無効なら、その配下の各項目も出さない。
-  const isSysEnabled = id => !Array.isArray(systemEnabledTabsForPicker) || systemEnabledTabsForPicker.includes(id);
-  const bizInfoSubItems = isSysEnabled("bizinfo") ? bizInfoItemsAll.map(item=>({
+  const bizInfoSubItems = bizInfoItemsAll.map(item=>({
     id: "bizinfo:" + item.id,
     label: "業務情報 - " + (item.name || "")
-  })) : [];
-  return [...HIDEABLE_TABS.filter(t=> isSysEnabled(t.id)), ...bizInfoSubItems];
-}
-// 選択肢に出していないID（システム側で無効なタブ、凍結中の入札など）が個人のhiddenTabsに入っている場合、
-// 保存時に消えてしまわないよう引き継ぐ（消えると、システム側で後から有効に戻した際や、入札のような
-// 常時非表示のタブが、意図せず表示されてしまう）。
-function keepUnlistedHiddenTabs(currentHidden, newListedHidden){
-  const listed = new Set(getFullHideableList().map(t=>t.id));
-  const kept = (Array.isArray(currentHidden) ? currentHidden : []).filter(id=> !listed.has(id));
-  return [...new Set([...kept, ...newListedHidden])];
+  }));
+  return [...HIDEABLE_TABS, ...bizInfoSubItems];
 }
 // システム管理画面（既定で有効にするタブ）でのみON/OFFできるタブ。個人ごとの非表示設定（HIDEABLE_TABS）には
 // あえて含めない（緊急時に個人設定でうっかり非表示にしてしまうのを防ぐため）が、運用しない組織向けに、
@@ -5729,7 +5364,7 @@ async function toggleTabMatrixRow(emp){
   if(tabDefs.length===0) return;
   const currentHidden = Array.isArray(emp.hiddenTabs) ? emp.hiddenTabs : [];
   const allVisible = tabDefs.every(t=> !currentHidden.includes(t.id));
-  const newHidden = keepUnlistedHiddenTabs(currentHidden, allVisible ? tabDefs.map(t=>t.id) : []);
+  const newHidden = allVisible ? tabDefs.map(t=>t.id) : [];
   const wrap = document.getElementById("tab-matrix-wrap");
   if(wrap){ wrap.style.opacity = "0.5"; wrap.style.pointerEvents = "none"; }
   try{
@@ -5801,10 +5436,8 @@ document.getElementById("emp-search-clear-x")?.addEventListener("click", ()=>{
 });
 
 let editingEmpEmail = null;
-let editingEmpOriginalHiddenTabs = []; // 編集ダイアログを開いた時点の個人hiddenTabs（選択肢に出さないIDを保存時に引き継ぐため）
 function openEmpEditModal(emp){
   editingEmpEmail = emp.email;
-  editingEmpOriginalHiddenTabs = Array.isArray(emp.hiddenTabs) ? emp.hiddenTabs.slice() : [];
   document.getElementById("emp-edit-modal-title").textContent = "社員情報を編集：" + (emp.name || emp.email);
   document.getElementById("emp-edit-name-input").value = emp.name || "";
   document.getElementById("emp-edit-email-display").textContent = emp.email;
@@ -5954,7 +5587,7 @@ document.getElementById("emp-edit-save-btn")?.addEventListener("click", async ()
       name: name || editingEmpEmail,
       departments: selectedDepts,
       department: selectedDepts[0] || "", // 旧バージョン互換用（先頭の所属を単一値としても保持）
-      hiddenTabs: keepUnlistedHiddenTabs(editingEmpOriginalHiddenTabs, selectedHiddenTabs),
+      hiddenTabs: selectedHiddenTabs,
       phone: document.getElementById("emp-edit-phone-input").value.trim(),
       memo: document.getElementById("emp-edit-memo-input").value.trim(),
       isSharedAccount: document.getElementById("emp-edit-shared-account-check").checked
@@ -5979,14 +5612,10 @@ document.getElementById("emp-edit-save-btn")?.addEventListener("click", async ()
         continue;
       }
       const col = cb.dataset.collection;
-      // 2026年10月：以前はここで権限コレクションを直接setDoc/deleteDocしており、employeesドキュメントへの
-      // ミラー（permXxxフラグ）が更新されず、ログイン時の権限判定（index.html。フラグ参照）とズレる不具合があった。
-      // 権限の付与・削除は必ずsetPermission経由で行う。変更の有無に関わらず毎回書くのは、保存のたびに
-      // フラグを実態に揃え直す（過去のズレを自然に直す）ため。
       if(cb.checked){
-        await setPermission(col, editingEmpEmail, true);
+        await setDoc(doc(db, col, editingEmpEmail), { addedBy: currentUser.email, addedAt: new Date().toISOString() }, { merge: true });
       } else {
-        try{ await setPermission(col, editingEmpEmail, false); }catch(e){ /* 削除権限が無い等。従来通り他の項目の処理は続行する（この場合、employees側のミラーも更新されない） */ }
+        try{ await deleteDoc(doc(db, col, editingEmpEmail)); }catch(e){ /* 元々権限が無い場合は何もしない */ }
       }
     }
     if(cappedItems.length>0){
@@ -6058,7 +5687,7 @@ function parseCsv(text){
   text = text.replace(/^\uFEFF/, "");
   const lines = text.split(/\r\n|\n|\r/).filter(l=>l.trim().length>0);
   const rows = [];
-  const fixedColCount = 12; // 社員番号〜来客・出張管理権限フラグまでの固定列数
+  const fixedColCount = 12; // 社員番号〜出入予定管理権限フラグまでの固定列数
   for(let i=1;i<lines.length;i++){ // 1行目はヘッダーとして無視
     const cols = parseCsvLine(lines[i]);
     if(cols.length===0) continue;
@@ -6151,7 +5780,7 @@ function renderUserImportPreview(){
   // ヘッダー行を業務情報の項目数に合わせて組み直す（固定11列の直後、メールアドレス列の手前に挿入）
   const headRow = document.getElementById("userimport-preview-headrow");
   headRow.querySelectorAll(".userimport-bizinfo-col").forEach(th=>th.remove());
-  const emailTh = headRow.children[12]; // 登録区分(0)+社員番号〜来客・出張管理(1-11)の次＝メールアドレス列
+  const emailTh = headRow.children[12]; // 登録区分(0)+社員番号〜出入予定管理(1-11)の次＝メールアドレス列
   bizInfoItemsAll.forEach(item=>{
     const th = document.createElement("th");
     th.className = "userimport-bizinfo-col";
@@ -6216,10 +5845,10 @@ function updateUserImportBizInfoColumns(){
   if(!orderEl || !sampleEl) return;
   const bizFlagLabels = bizInfoItemsAll.map(item => `${item.name || "（無題）"}情報管理者フラグ`);
   orderEl.textContent =
-    ["社員番号", "氏名", "所属", "システム管理者フラグ", "お知らせ投稿フラグ", "お知らせ管理権限フラグ", "行き先編集権限フラグ", "設備管理者フラグ", "入札編集権限フラグ", "カレンダー編集権限フラグ", "安否確認発信権限フラグ", "来客・出張管理権限フラグ", ...bizFlagLabels, "メールアドレス", "パスワード", "電話番号", "備考"].join(", ");
+    ["社員番号", "氏名", "所属", "システム管理者フラグ", "お知らせ投稿フラグ", "お知らせ管理権限フラグ", "行き先編集権限フラグ", "設備管理者フラグ", "入札編集権限フラグ", "カレンダー編集権限フラグ", "安否確認発信権限フラグ", "出入予定管理権限フラグ", ...bizFlagLabels, "メールアドレス", "パスワード", "電話番号", "備考"].join(", ");
   const bizHeaderCols = bizInfoItemsAll.map(item => `${item.name || "（無題）"}情報管理者フラグ`).join(",");
   const bizBlankCols = bizInfoItemsAll.map(()=> "").join(",");
-  const headerLine = `社員番号,氏名,所属,システム管理者フラグ,お知らせ投稿フラグ,お知らせ管理権限フラグ,行き先編集権限フラグ,設備管理者フラグ,入札編集権限フラグ,カレンダー編集権限フラグ,安否確認発信権限フラグ,来客・出張管理権限フラグ${bizHeaderCols ? ","+bizHeaderCols : ""},メールアドレス,パスワード,電話番号,備考`;
+  const headerLine = `社員番号,氏名,所属,システム管理者フラグ,お知らせ投稿フラグ,お知らせ管理権限フラグ,行き先編集権限フラグ,設備管理者フラグ,入札編集権限フラグ,カレンダー編集権限フラグ,安否確認発信権限フラグ,出入予定管理権限フラグ${bizHeaderCols ? ","+bizHeaderCols : ""},メールアドレス,パスワード,電話番号,備考`;
   const row1 = `1001,山田太郎,工務部,,1,,,,,,,,${bizBlankCols ? bizBlankCols+"," : ""}yamada@osakagumi.co.jp,Osaka2026!,090-1234-5678,現場責任者`;
   const row2 = `1002,佐藤花子,総務経理部,1,1,,,,,,1,${bizBlankCols ? bizBlankCols+"," : ""}sato@osakagumi.co.jp,Osaka2026!,090-2345-6789,`;
   sampleEl.textContent = `${headerLine}\n${row1}\n${row2}`;
@@ -6349,23 +5978,10 @@ document.getElementById("single-emp-register-btn")?.addEventListener("click", as
     document.querySelectorAll(".single-emp-permission-check").forEach(cb=> cb.checked = false);
     document.getElementById("single-emp-shared-account-check").checked = false;
     document.querySelectorAll(".single-emp-dept-check").forEach(cb=> cb.checked = false);
-    // 全員追加できたらモーダルを閉じる。追加できなかった項目があるときは、結果の文を読めるように開いたままにする
-    if(cappedItems.length === 0){
-      document.getElementById("single-emp-modal").classList.remove("show");
-      statusEl.textContent = "";
-    }
   }catch(e){
     statusEl.textContent = accountResult + " ただし社員情報の登録に失敗しました：" + (e.code || e.message);
     statusEl.style.color = "var(--danger)";
   }
-});
-document.getElementById("single-emp-add-btn")?.addEventListener("click", ()=>{
-  document.getElementById("single-emp-status").textContent = "";
-  document.getElementById("single-emp-modal").classList.add("show");
-});
-document.getElementById("single-emp-cancel-btn")?.addEventListener("click", ()=>{
-  document.getElementById("single-emp-modal").classList.remove("show");
-  document.getElementById("single-emp-status").textContent = "";
 });
 document.getElementById("single-emp-memo-clear-x")?.addEventListener("click", ()=>{
   const el = document.getElementById("single-emp-memo");
@@ -6431,10 +6047,10 @@ document.getElementById("userimport-execute-btn").addEventListener("click", asyn
         importedAt: new Date().toISOString(),
         // 2026年10月：ログイン時の権限チェック高速化のため、CSVで付与する権限をemployees
         // ドキュメントにもミラーする（CSV一括登録は権限の「付与」のみを行い「削除」はしない
-        // 既存仕様のため、ここもtrueのときだけ書き込む。permsMigratedV2はここでは立てない
+        // 既存仕様のため、ここもtrueのときだけ書き込む。permsMigratedはここでは立てない
         // ——このユーザーが別の経路（admin.html手動操作等）で既に持っている他の権限まで
         // このCSV行だけで把握しきれないため、次回ログイン時の9コレクション照合フォールバックに
-        // 委ね、そこで確実にpermsMigratedV2を立てる）
+        // 委ね、そこで確実にpermsMigratedを立てる）
         ...(row.isAdmin ? { permAdmin: true } : {}),
         ...(row.isPoster ? { permPoster: true } : {}),
         ...(row.isNoticeManager ? { permNoticeManager: true } : {}),
@@ -6507,7 +6123,7 @@ document.getElementById("user-export-cancel-btn")?.addEventListener("click", ()=
 });
 document.getElementById("user-export-download-btn")?.addEventListener("click", ()=>{
   const bizFlagLabels = bizInfoItemsAll.map(item => `${item.name || "（無題）"}情報管理者フラグ`);
-  const header = ["社員番号","氏名","所属","システム管理者フラグ","お知らせ投稿フラグ","お知らせ管理権限フラグ","行き先編集権限フラグ","設備管理者フラグ","入札編集権限フラグ","カレンダー編集権限フラグ","安否確認発信権限フラグ","来客・出張管理権限フラグ",...bizFlagLabels,"メールアドレス","パスワード","電話番号","備考"];
+  const header = ["社員番号","氏名","所属","システム管理者フラグ","お知らせ投稿フラグ","お知らせ管理権限フラグ","行き先編集権限フラグ","設備管理者フラグ","入札編集権限フラグ","カレンダー編集権限フラグ","安否確認発信権限フラグ","出入予定管理権限フラグ",...bizFlagLabels,"メールアドレス","パスワード","電話番号","備考"];
   const rows = [header];
   const headersOnly = document.getElementById("user-export-headers-only").checked;
   if(!headersOnly){

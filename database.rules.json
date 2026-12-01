@@ -2,7 +2,6 @@
   "rules": {
     ".read": false,
     ".write": false,
-
     "presence": {
       ".read": "auth != null",
       "$key": {
@@ -10,7 +9,6 @@
         ".validate": "newData.hasChildren(['online', 'ownerEmail'])"
       }
     },
-
     "active_sessions": {
       ".read": "auth != null",
       "$key": {
@@ -18,7 +16,6 @@
         ".validate": "newData.hasChildren(['sessionId', 'ownerEmail'])"
       }
     },
-
     "wbStatus": {
       ".read": "auth != null",
       "$key": {
@@ -26,24 +23,58 @@
         ".validate": "newData.hasChild('ownerEmail')"
       }
     },
-
     "messages": {
       "$conversationId": {
         ".read": "auth != null && ($conversationId.beginsWith(auth.token.email.replace('.', ',') + '__') || $conversationId.endsWith('__' + auth.token.email.replace('.', ',')))",
         ".write": "auth != null && ($conversationId.beginsWith(auth.token.email.replace('.', ',') + '__') || $conversationId.endsWith('__' + auth.token.email.replace('.', ',')))",
-        ".indexOn": ["createdAt"],
+        ".indexOn": [
+          "createdAt"
+        ],
         "$messageId": {
           ".validate": "newData.hasChildren(['senderEmail', 'recipientEmail', 'createdAt']) && (newData.child('senderEmail').val() === auth.token.email || newData.child('recipientEmail').val() === auth.token.email)"
         }
       }
     },
-
     "userChats": {
       "$ownerKey": {
         ".read": "auth != null && $ownerKey === auth.token.email.replace('.', ',')",
         "$conversationId": {
-          ".write": "auth != null && ($conversationId.beginsWith(auth.token.email.replace('.', ',') + '__') || $conversationId.endsWith('__' + auth.token.email.replace('.', ','))) && ($conversationId.beginsWith($ownerKey + '__') || $conversationId.endsWith('__' + $ownerKey))",
-          ".validate": "newData.hasChildren(['otherEmail', 'lastAt'])"
+          ".write": "auth != null && ((($conversationId.beginsWith(auth.token.email.replace('.', ',') + '__') || $conversationId.endsWith('__' + auth.token.email.replace('.', ','))) && ($conversationId.beginsWith($ownerKey + '__') || $conversationId.endsWith('__' + $ownerKey))) || ($conversationId.beginsWith('g_') && ((auth.token.email.replace('.', ',') === $ownerKey && !newData.exists()) || root.child('chatAdmins').child(auth.token.email.replace('.', ',')).exists() || ($conversationId === 'g_' + newData.child('groupId').val() && root.child('chatGroups').child(newData.child('groupId').val()).child('members').child(auth.token.email.replace('.', ',')).exists() && root.child('chatGroups').child(newData.child('groupId').val()).child('members').child($ownerKey).exists()))))",
+          ".validate": "newData.hasChild('lastAt') && ($conversationId.beginsWith('g_') || newData.hasChild('otherEmail'))"
+        }
+      }
+    },
+    "chatAdmins": {
+      ".read": "auth != null && root.child('chatAdmins').child(auth.token.email.replace('.', ',')).exists()",
+      "$key": {
+        ".write": "auth != null && root.child('chatAdmins').child(auth.token.email.replace('.', ',')).exists()"
+      }
+    },
+    "chatGroups": {
+      ".read": "auth != null && root.child('chatAdmins').child(auth.token.email.replace('.', ',')).exists()",
+      "$gid": {
+        ".read": "auth != null && (root.child('chatGroups').child($gid).child('members').child(auth.token.email.replace('.', ',')).exists() || root.child('chatAdmins').child(auth.token.email.replace('.', ',')).exists())",
+        ".write": "auth != null && root.child('chatAdmins').child(auth.token.email.replace('.', ',')).exists()",
+        ".validate": "newData.hasChildren(['name', 'members'])"
+      }
+    },
+    "userGroups": {
+      "$ownerKey": {
+        ".read": "auth != null && $ownerKey === auth.token.email.replace('.', ',')",
+        "$gid": {
+          ".write": "auth != null && root.child('chatAdmins').child(auth.token.email.replace('.', ',')).exists()"
+        }
+      }
+    },
+    "groupMessages": {
+      "$gid": {
+        ".read": "auth != null && root.child('chatGroups').child($gid).child('members').child(auth.token.email.replace('.', ',')).exists()",
+        ".write": "auth != null && (root.child('chatGroups').child($gid).child('members').child(auth.token.email.replace('.', ',')).exists() || root.child('chatAdmins').child(auth.token.email.replace('.', ',')).exists())",
+        ".indexOn": [
+          "createdAt"
+        ],
+        "$messageId": {
+          ".validate": "newData.hasChildren(['senderEmail', 'createdAt']) && ((!data.exists() && newData.child('senderEmail').val() === auth.token.email) || (data.exists() && newData.child('senderEmail').val() === data.child('senderEmail').val()))"
         }
       }
     }

@@ -280,7 +280,7 @@
   .dash-row:last-child{border-bottom:none;}
   .dash-row:hover{color:var(--brand-dark);}
   .dash-row .dash-row-sub{color:var(--muted);font-size:11.5px;white-space:nowrap;}
-  /* ダッシュボード：来客・出張カードの表形式表示（種別・予定・社員・日時。各セル最大2行） */
+  /* ダッシュボード：出入予定カードの表形式表示（種別・予定・社員・日時。各セル最大2行） */
   .dvis-table{width:100%;border-collapse:collapse;table-layout:fixed;}
   .dvis-table tr{cursor:pointer;border-bottom:1px solid var(--line);}
   .dvis-table tr:last-child{border-bottom:none;}
@@ -726,7 +726,7 @@
     .notice-table td:last-child{ order:5; margin-left:auto; }
     .notice-table td:last-child .n-detail-btn{ padding:7px 16px; font-size:13px; }
   }
-  /* 来客・出張一覧：各列の幅を絞り、PCでは1行に収める専用テーブル */
+  /* 出入予定一覧：各列の幅を絞り、PCでは1行に収める専用テーブル */
   .visitor-table{width:100%;border-collapse:collapse;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;overflow:hidden;table-layout:fixed;}
   .visitor-table th{text-align:left;font-size:11.5px;color:var(--muted);padding:8px 8px;border-bottom:1.5px solid var(--line);background:#F7F9FB;white-space:nowrap;}
   .visitor-table td{padding:8px 8px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -825,7 +825,7 @@
     .visitor-toolbar{flex-wrap:wrap;overflow-x:visible;}
     .visitor-toolbar-filters{flex-wrap:wrap;}
   }
-  /* ---------- 来客・出張：カレンダー表示（月単位・日付ごとの行） ---------- */
+  /* ---------- 出入予定：カレンダー表示（月単位・日付ごとの行） ---------- */
   .vcal-day-row{display:flex;align-items:stretch;border-bottom:1px solid var(--line);background:var(--surface);}
   .vcal-day-row:last-child{border-bottom:none;}
   .vcal-day-row.vcal-past{opacity:0.6;}
@@ -1048,7 +1048,7 @@
       <button class="tab-btn" data-view="contracts" style="display:none;">入札</button>
       <button class="tab-btn" data-view="bizinfo">業務情報</button>
       <button class="tab-btn" data-view="checkout">機材</button>
-      <button class="tab-btn" data-view="visitors">来客・出張</button>
+      <button class="tab-btn" data-view="visitors">出入予定</button>
       <button class="tab-btn" data-view="safety" style="display:none;">安否確認</button>
       <button class="tab-btn" data-view="safetyresponse" style="display:none;">安否回答</button>
       <button class="tab-reorder-btn" id="tab-reorder-toggle" title="タブの並び替え">並び替え</button>
@@ -1142,14 +1142,14 @@
         </table>
       </section>
 
-      <!-- ---- 来客・出張 ---- -->
+      <!-- ---- 出入予定（来客・役員） ---- -->
       <section id="view-visitors" style="display:none;">
         <div class="section-toolbar visitor-toolbar">
           <button class="btn-primary" id="visitor-new-btn">追加</button>
           <div class="visitor-toolbar-filters">
             <div class="visitor-type-pill-group" id="visitor-type-filter-toggle">
               <button type="button" class="visitor-type-pill-btn type-visitor" data-visitortypefilter="visitor">来客</button>
-              <button type="button" class="visitor-type-pill-btn type-officer" data-visitortypefilter="officer">出張</button>
+              <button type="button" class="visitor-type-pill-btn type-officer" data-visitortypefilter="officer">役員</button>
             </div>
             <label style="font-size:12.5px;color:var(--muted);white-space:nowrap;">社員：</label>
             <select id="visitor-host-filter-select"></select>
@@ -1343,13 +1343,13 @@
             <div class="dash-card" id="dash-card-visitors">
               <div class="dash-card-head">
                 <span class="dash-drag-handle" title="ドラッグして並び替え">⠿</span>
-                <h3>来客・出張の予定</h3>
+                <h3>来客・役員の予定</h3>
                 <div style="margin-left:auto;display:flex;align-items:center;gap:6px;">
                   <div class="seg-toggle" id="dash-visitors-range-toggle">
                     <button type="button" class="seg-btn active" data-visitorsrange="today" style="padding:4px 10px;font-size:11.5px;">今日</button>
                     <button type="button" class="seg-btn" data-visitorsrange="upcoming" style="padding:4px 10px;font-size:11.5px;">近日</button>
                   </div>
-                  <span class="dash-card-link" id="dash-visitors-link" title="来客・出張を見る" style="margin-left:0;">▶</span>
+                  <span class="dash-card-link" id="dash-visitors-link" title="出入予定を見る" style="margin-left:0;">▶</span>
                 </div>
               </div>
               <div id="dash-visitors-body"></div>
@@ -1418,7 +1418,9 @@
               <button class="btn-primary" id="wb-preset-save-btn">保存</button>
             </div>
           </div>
-          <p id="wb-order-hint" style="display:none;font-size:12px;color:var(--muted);margin:0 0 10px;"></p>
+          <p id="wb-order-hint" style="display:none;font-size:12px;color:var(--muted);margin:0 0 10px;">
+            表の左端の「⠿」をドラッグすると並び順を変更できます。ここで設定した順番は個人ごとの設定ではなく、「行き先」の一覧・行き先別・事前設定など、システム全体の表示順として全員に反映されます。
+          </p>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
             <span style="font-size:12.5px;color:var(--muted);white-space:nowrap;">保存済：</span>
             <div id="wb-preset-dates-list" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
@@ -1426,7 +1428,9 @@
           <div class="howto" id="wb-preset-date-label"></div>
           <div class="wb-list-columns" id="wb-preset-columns"></div>
           <p style="font-size:11.5px;color:var(--muted);margin-top:10px;">
-            各社員の状態をクリックして変更しても、この画面上で内容が変わるだけで、まだ保存はされません。画面右上の「保存」ボタンを押した時点で、変更した社員・変更していない社員を問わず、表示されている内容がその日（または初期状態）の行き先として全員分まとめて保存されます。保存する前に日付や「初期状態」を切り替えると、変更内容は破棄されます。
+            指定できるのは、カレンダー上で休日になっていない日のみです。事前設定は最大7日分まで保持されます（過去の日付は自動的に削除されます）。<br>
+            各社員の状態をクリックして変更しても、この画面上で内容が変わるだけで、まだ保存はされません。画面右上の「保存」ボタンを押した時点で、変更した社員・変更していない社員を問わず、表示されている内容がその日（または初期状態）の行き先として全員分まとめて保存されます。保存する前に日付や「初期状態」を切り替えると、変更内容は破棄されます。<br>
+            当日、本人または権限保持者が「自分の行き先を入力」などでその場で変更した場合は、事前設定の保存内容よりもその場での変更が優先して表示されます。
           </p>
         </div>
       </section>
@@ -1470,6 +1474,13 @@
               <span class="field-clear-x" id="cal-label-clear-x" title="クリア">✕</span>
             </div>
           </div>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin-bottom:8px;">
+            <input type="checkbox" id="cal-label-publish-now" style="width:auto;">
+            即時公開する
+          </label>
+          <p style="font-size:11px;color:var(--muted);margin:-4px 0 12px;">
+            チェックしない場合、この変更は「編集中」のまま保存され、通常通り「公開する」を押すまで社員には表示されません。チェックすると、この日の内容だけその場で公開されます。
+          </p>
           <div class="modal-err" id="cal-label-error"></div>
           <div class="modal-actions">
             <button class="btn-ghost" id="cal-label-cancel-btn" style="border:1px solid var(--line);">キャンセル</button>
@@ -1507,8 +1518,10 @@
         <div id="chat-list-view">
           <div class="section-toolbar">
             <button class="btn-primary" id="chat-new-btn">新しいメッセージ</button>
+            <button class="btn-ghost" id="chat-group-btn" style="display:none;border:1px solid var(--line);">👥 グループ</button>
           </div>
-                    <div id="chat-conversation-list"></div>
+          <p id="chat-cleanup-note" style="font-size:12px;color:var(--muted);margin:-6px 0 12px;">メッセージ（テキスト）は24時間、画像・ファイルは1時間経過すると自動的に削除されます。</p>
+          <div id="chat-conversation-list"></div>
         </div>
         <div id="chat-thread-view" style="display:none;">
           <div class="section-toolbar" id="chat-thread-toolbar">
@@ -1535,7 +1548,8 @@
             <textarea id="chat-input" placeholder="メッセージを入力…" maxlength="1000" rows="1"></textarea>
             <button class="btn-primary" id="chat-send-btn">送信</button>
           </div>
-                  </div>
+          <p id="chat-cleanup-note-2" style="font-size:11.5px;color:var(--muted);margin:6px 0 0;">メッセージ（テキスト）は24時間、画像・ファイルは1時間経過すると自動的に削除されます。</p>
+        </div>
       </section>
     </main>
   </div>
@@ -1658,11 +1672,11 @@
         </div>
         <div id="notice-send-email-row" style="display:flex;align-items:center;gap:6px;margin-top:8px;">
           <input type="checkbox" id="notice-send-email" checked style="width:auto;">
-          <label id="notice-send-email-label" style="margin:0;font-size:12.5px;color:var(--text);">Eメールでも送信する</label>
+          <label id="notice-send-email-label" style="margin:0;font-size:12.5px;color:var(--text);">Eメールでも送信する（自分のメールソフトが起動します）</label>
         </div>
         <div id="notice-send-push-row" style="display:flex;align-items:center;gap:6px;margin-top:8px;">
           <input type="checkbox" id="notice-send-push" checked style="width:auto;">
-          <label id="notice-send-push-label" style="margin:0;font-size:12.5px;color:var(--text);">プッシュ通知も送る</label>
+          <label id="notice-send-push-label" style="margin:0;font-size:12.5px;color:var(--text);">プッシュ通知も送る（通知を許可している端末に届きます）</label>
         </div>
         <div id="notice-reset-read-row" style="display:flex;align-items:center;gap:6px;margin-top:8px;">
           <input type="checkbox" id="notice-reset-read" style="width:auto;">
@@ -1773,6 +1787,9 @@
   <div class="modal-overlay" id="safety-email-preview-modal">
     <div class="modal" style="max-width:520px;">
       <h3>メールのプレビュー</h3>
+      <p style="font-size:11.5px;color:var(--muted);margin:-8px 0 12px;">
+        実際にOutlookで届いたメールの見た目をもとに再現しています。メールソフトによって細部の見え方が変わる場合があります。ボタンやリンクはこの画面では動作しません。
+      </p>
       <div style="border:1px solid var(--line);border-radius:8px;overflow:hidden;">
         <div style="background:#F7F8FA;padding:10px 14px;border-bottom:1px solid var(--line);">
           <div style="font-size:11px;color:var(--muted);">件名</div>
@@ -1804,7 +1821,7 @@
       <div class="field" id="wb-timeleave-section" style="border-top:1px solid var(--line);padding-top:12px;">
         <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text);margin-bottom:8px;">
           <input type="checkbox" id="wb-timeleave-check" style="width:auto;">
-          半休、時間休を設定する
+          本日、時間休を設定する
         </label>
         <div id="wb-timeleave-fields" style="display:none;flex-direction:column;gap:8px;">
           <div class="seg-toggle" id="wb-timeleave-type-toggle" style="width:100%;">
@@ -1818,6 +1835,7 @@
             <button type="button" class="date-field-btn placeholder" id="wb-timeleave-end" data-value="" style="flex:1;"></button>
           </div>
         </div>
+        <p style="font-size:11px;color:var(--muted);margin:6px 0 0;">設定した時間帯だけ、自動的に「休み」表示になります（他の時間帯は通常の状態のままです）。</p>
       </div>
       <div class="modal-err" id="wb-error"></div>
       <div class="row-btns">
@@ -1859,6 +1877,7 @@
             <button type="button" class="date-field-btn placeholder" id="wb-preset-tl-end" data-value="" style="flex:1;"></button>
           </div>
         </div>
+        <p style="font-size:11px;color:var(--muted);margin:6px 0 0;">当日、この時間帯だけ自動的に「休み」表示になります。</p>
       </div>
       <div class="modal-err" id="wb-preset-modal-error"></div>
       <div class="row-btns">
@@ -1895,15 +1914,15 @@
     </div>
   </div>
 
-  <!-- ============ 来客・出張 追加・編集モーダル ============ -->
+  <!-- ============ 出入予定（来客・役員） 追加・編集モーダル ============ -->
   <div class="modal-overlay" id="visitor-modal">
     <div class="modal">
-      <h3 id="visitor-modal-title">来客・出張を追加</h3>
+      <h3 id="visitor-modal-title">出入予定を追加</h3>
       <div class="field" id="visitor-type-field" style="display:none;">
         <label>種別</label>
         <div class="seg-toggle" id="visitor-type-toggle">
           <button type="button" class="seg-btn active" data-visitortype="visitor">来客</button>
-          <button type="button" class="seg-btn" data-visitortype="officer">出張</button>
+          <button type="button" class="seg-btn" data-visitortype="officer">役員</button>
         </div>
       </div>
       <div class="field">
@@ -1923,13 +1942,6 @@
           </div>
           <button type="button" class="btn-ghost" id="visitor-host-pick-btn" style="border:1px solid var(--line);">選択</button>
         </div>
-      </div>
-      <div class="field" id="visitor-show-to-creator-field" style="display:none;">
-        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-          <input type="checkbox" id="visitor-show-to-creator" style="width:auto;" checked>
-          自分の予定に表示する
-        </label>
-        <p style="font-size:11px;color:var(--muted);margin:4px 0 0;">チェックすると、この来客があなた自身の一覧・ダッシュボードにも表示され、あなたも編集・削除できます。チェックしない場合は、対応する社員（と管理権限者）にだけ表示されます。</p>
       </div>
       <div class="field">
         <label id="visitor-datetime-label">開始日時</label>
@@ -2025,7 +2037,7 @@ import {
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   collection, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, deleteDoc, query, where,
-  onSnapshot, orderBy, limit, documentId, arrayUnion, arrayRemove, Timestamp, FieldPath, serverTimestamp, configureIdle
+  onSnapshot, orderBy, limit, documentId, arrayUnion, arrayRemove, Timestamp, FieldPath, serverTimestamp
 } from "./fs-counter.js";
 import {
   getDatabase, ref as rtdbRef, set as rtdbSet, onValue as rtdbOnValue, onDisconnect as rtdbOnDisconnect,
@@ -2111,6 +2123,7 @@ const urlPreselect = {
   status: urlParams.get("status"),
   email: urlParams.get("email"),
   chat: urlParams.get("chat"), // チャット通知のクリックから来た場合：送信者のメールアドレス
+  chatgroup: urlParams.get("chatgroup"), // グループチャット通知のクリックから来た場合：グループID
   tab: urlParams.get("tab") // お知らせ通知のクリックから来た場合：tab=notices（2026年10月）
 };
 // お知らせ通知をタップして開いた場合、ログイン後にお知らせタブへ切り替える（ログイン前に届いた
@@ -2143,6 +2156,12 @@ function openChatFromSwMessageIfNeeded(){
   ensureEmployeesFullListener(); // 2026年10月：名前解決のため社員名簿の全件購読を開始する（未開始時のみ）
   const otherEmail = swPreselectChatEmail;
   swPreselectChatEmail = null;
+  // グループチャットの通知は "group:<グループID>" の形で届く
+  if(otherEmail.startsWith("group:")){
+    switchToTab("chat");
+    openChatGroupThread(otherEmail.slice(6), "");
+    return;
+  }
   const otherEmp = employeesAll.find(e=>(e.email||"").toLowerCase()===otherEmail.toLowerCase());
   const otherName = otherEmp?.name || otherEmail;
   switchToTab("chat");
@@ -2215,8 +2234,6 @@ if(reserveSignageEquipmentId){
   document.body.classList.add("reserve-signage-mode");
 }
 let signageTodayOnly = false;
-// 無操作時の購読停止（fs-counter.js）：サイネージ表示（行き先・予約）は対象外。共用アカウントはログイン後に判定する
-if(isDisplayMode || reserveSignageEquipmentId) configureIdle({ exempt:true });
 
 /* ---------- お知らせ掲示板モード（共用アカウント専用端末） ----------
    URLではなく、ログインした本人が「共用アカウント」（isSharedAccount）かどうかで判定する。
@@ -2409,8 +2426,6 @@ function initSingleSessionGuard(){
   if(!rtdb || isSharedAccount) return; // RTDB未設定時・共用アカウントは対象外
   if(singleSessionGuardSettingUnsub) return; // 既に監視中なら何もしない
   singleSessionGuardSettingUnsub = onSnapshot(doc(db,"app_settings","single_session_guard"), snap=>{
-    // 同じドキュメントに「アクティブ表示維持の時間（分）」も置いている（追加の読み取りを増やさないため）
-    configureIdle({ minutes: snap.exists() ? snap.data().activeKeepMin : undefined });
     const enabled = snap.exists() ? (snap.data().enabled !== false) : true; // 未設定時は既定で有効
     if(enabled){
       startSingleSessionGuard();
@@ -2576,6 +2591,7 @@ let isContractEditor = false;
 let isSafetySender = false;
 let isBizInfoManager = false;
 let isVisitorManager = false;
+let visitorTargetOfficerEmails = []; // 出入予定：役員予定の対象にできる社員（管理画面で設定）
 let isSharedAccount = false; // ログイン中の自分自身が「共用アカウント」かどうか
 // お知らせ掲示板モード（共用アカウント）のキオスク画面で、ログアウトボタンの代わりに
 // 使う「秘密のショートカットキー」の設定。管理画面（システム管理）から変更できる。
@@ -2646,6 +2662,13 @@ let chatLastLeftAt = 0;
 let chatLastConvEmail = null;
 let chatLastConvName = null;
 let chatThreadUnsub = null;
+// グループチャット（2026年11月）：メンバーはシステム管理者が管理画面で設定する。
+// chatCurrentGroup は開いているグループ {id, name, members:{<RTDBキー>:{email,name}}}（1対1のときはnull）
+let chatCurrentGroup = null;
+let chatGroupUnsub = null;
+let chatLastConvGroup = null; // タブを離れる直前に開いていたグループ {id, name}
+let myChatGroups = {}; // 自分が所属するグループ {グループID: グループ名}（userGroups/<自分のキー>）
+let chatGroupsListUnsub = null;
 let contractDefaultDepartmentId = null;
 let contractHighlightDays = 7;
 let contractsAll = [];
@@ -2662,7 +2685,7 @@ let equipmentAll = [];
 //  equipmentLazy  : ダッシュボードの「自分の機材」は自分が借用中の分だけの軽い購読にし、設備の全件購読は
 //                   機材・予約タブを開く／予約へジャンプする時まで開始しない
 //  rosterBundle   : 社員名簿（employees全件購読）を wb_presets/_roster の1ドキュメント購読に置き換える（2026-10-13）
-//  editorCalLight : カレンダー編集権限者が「来客・出張」タブを開いた時の年間カレンダー購読を、編集中データ
+//  editorCalLight : カレンダー編集権限者が「出入予定」タブを開いた時の年間カレンダー購読を、編集中データ
 //                   （calendar_days、365件）ではなく公開済みバンドル（版数キャッシュ）にする。
 //                   「カレンダー」タブを開いた時は従来どおり編集中データをライブ購読する（2026-10-14）
 //  consumeFromRoster : 朝の事前設定の自動反映（consumeTodayWbPresets）で、社員ごとに employees を getDoc
@@ -2674,14 +2697,14 @@ let equipmentAll = [];
 const DIET = (()=>{
   let off = false;
   try{ off = new URLSearchParams(location.search).get("diet") === "0"; }catch(e){}
-  return { calWindowCache: !off, equipmentLazy: !off, wbPresetsLazy: !off, calBundle: !off, presetBundle: !off, rosterBundle: !off, editorCalLight: !off, consumeFromRoster: !off, cleanupScoped: !off, visitorWindow: !off, masterBundle: !off, noticesDelta: !off, editorWindowPublished: !off, editorMasterBundle: !off };
+  return { calWindowCache: !off, equipmentLazy: !off, wbPresetsLazy: !off, calBundle: !off, presetBundle: !off, rosterBundle: !off, editorCalLight: !off, consumeFromRoster: !off, cleanupScoped: !off, visitorWindow: !off, masterBundle: !off, noticesDelta: !off, editorWindowPublished: !off };
 })();
 let selectedCategory = null;
 let selectedCheckoutCategory = null;
 let selectedEquipment = null;
 let myResUnsub = null;
 let myReservationsAll = [];
-let calDaysData = {};          // "YYYY-MM-DD" -> {isHoliday, label}（カレンダー・来客・出張タブを開くと年間ぶん読み込まれる）
+let calDaysData = {};          // "YYYY-MM-DD" -> {isHoliday, label}（カレンダー・出入予定タブを開くと年間ぶん読み込まれる）
 let calHolidayWindowData = {}; // 同上だが、ログイン時から常に読み込まれる直近期間のみの軽量版（下記initCalHolidayWindowListener参照）
 let calHolidayWindowUnsub = null;
 let spPlateTypesAll = [];
@@ -2893,7 +2916,6 @@ onAuthStateChanged(auth, async (user)=>{
     }
     isBizInfoManager = !!(bizInfoManagerSnap && !bizInfoManagerSnap.empty);
     isSharedAccount = !!meData?.isSharedAccount;
-    configureIdle({ exempt: isSharedAccount || isDisplayMode || !!reserveSignageEquipmentId });
     document.getElementById("admin-link").style.display =
       (isAdmin || isPoster || isWhereaboutsEditor || isEquipmentManager || isCalendarEditor || isContractEditor || isBizInfoManager)
         ? "inline-block" : "none";
@@ -2908,7 +2930,7 @@ onAuthStateChanged(auth, async (user)=>{
     // 2026年10月、共用アカウントのログイン処理を監査した結果、notice-board-modeはCSSで
     // 画面（お知らせ以外）を非表示にしているだけで、実際には一般社員と全く同じ初期化が
     // 毎回フルで走っていたことが判明した（カレンダー休日判定用の最大61日分クエリ・行き先
-    // 事前設定・来客・出張・部署/ステータスマスタ・設備カテゴリ・権限チェック関連の軽量購読等）。
+    // 事前設定・出入予定・部署/ステータスマスタ・設備カテゴリ・権限チェック関連の軽量購読等）。
     // 特にQRコード経由のスマホは「スキャンするたびに新しいログインセッション」になるため、
     // この無駄がスキャンの回数ぶんそのまま積み重なっていた。共用アカウントが実際に表示する
     // のはお知らせ掲示板（お知らせ本文＋自分の所属部署による絞り込み）だけなので、それに
@@ -2930,12 +2952,14 @@ onAuthStateChanged(auth, async (user)=>{
       if(isSafetySender){ initSafetyCampaignsAdminListener(); }
       initMasterDataListeners(); // 2026-10-15：設備カテゴリ・所属・行き先ステータスをまとめドキュメント1件で購読（無ければ従来の3購読）
       if(DIET.equipmentLazy){ initMyEquipmentLightListener(); } // 2026-10-12：ダッシュボード「自分の機材」用（自分が借用中の分だけ）
-      // 2026年10月：設備本体（equipment）の購読は、カレンダー・来客・出張と同じ理由
+      // 2026年10月：設備本体（equipment）の購読は、カレンダー・出入予定と同じ理由
       // （全社員が毎回ログインするだけで全件購読していたコストの削減）により、ログイン時には
       // 行わず「機材」「予約」タブを実際に開いたタイミングまで遅延させる
       // （ensureEquipmentFullListener参照。ダッシュボードの予約一覧クリックやキオスク予約表示でも、
       // 使う直前に同関数を呼ぶことで対応している）。
       if(urlPreselect.chat){ ensureEmployeesFullListener(); } // 通知からのチャット直接オープンに備え、社員名簿の購読を早めに開始する
+      // グループチャットの通知から来た場合は、社員名簿が不要なので、ログイン直後の初期化が済んだ後にそのまま開く
+      if(urlPreselect.chatgroup){ setTimeout(openChatFromUrlIfNeeded, 300); }
       initMyReservationsListener();
       cleanupPastReservations();
       initNoticeReadsListener();
@@ -2945,7 +2969,7 @@ onAuthStateChanged(auth, async (user)=>{
       // 判明した通り、行き先・お知らせ・チャット・機材（貸出先選択）など本人以外の社員情報が
       // 必要なタブを実際に開いた時だけ行う（ensureEmployeesFullListener参照）。
       // カレンダー本体（年間最大366日ぶん）の購読は、ログイン時には行わず「カレンダー」
-      // 「来客・出張」タブを実際に開いたタイミングまで遅延させる（ensureCalendarFullYearListener参照。
+      // 「出入予定」タブを実際に開いたタイミングまで遅延させる（ensureCalendarFullYearListener参照。
       // 2026年10月、1回のログインで365件前後のFirestore読み取りが発生していた問題への対策）。
       // ただし行き先の「休日なら自動的に休みにする」判定・次稼働日の算出は全社員が常に使う機能なので、
       // そちらに必要な直近期間だけを別途、軽量な専用リスナー（initCalHolidayWindowListener）で読み込む。
@@ -2968,7 +2992,7 @@ onAuthStateChanged(auth, async (user)=>{
       }
       // 敷鉄板・機材の貸出/返却履歴（steel_plate_transactions）は、記録が溜まり続ける一方で
       // 自動削除の仕組みが無く、ダッシュボードの表示にも使われない（「機材」タブを実際に開いた
-      // 時にしか参照されない）ため、来客・出張タブを開いた時に始める遅延購読に変更
+      // 時にしか参照されない）ため、ensureVisitorTargetOfficersListener等と同じ遅延購読に変更
       // （2026年10月、読み取り数の見直しにより対応。initSteelPlateTxListener自体は下に残し、
       // ensureSteelPlateTxListener経由でrenderCheckoutTab内から初回だけ呼び出す）。
       // 入札（契約）情報は、業務上の方針変更によりExcel管理に一本化され、業務情報タブ経由で
@@ -2979,9 +3003,9 @@ onAuthStateChanged(auth, async (user)=>{
       // initContractsListener();
       initVisitorSchedulesListener();
       cleanupOldVisitorSchedules();
-      // 業務情報（business_info_categories/items）と、来客・出張の「対象社員」設定
-      // は、いずれもダッシュボードの表示には使われず、
-      // それぞれ「業務情報」タブ／「来客・出張」タブを実際に開いた時にしか参照されない。
+      // 業務情報（business_info_categories/items）と、出入予定の「役員対象社員」設定
+      // （visitor_target_officers）は、いずれもダッシュボードの表示には使われず、
+      // それぞれ「業務情報」タブ／「出入予定」タブを実際に開いた時にしか参照されない。
       // ログイン直後の読み取り数を減らすため、ここでは監視を開始せず、
       // 該当タブを初めて開いたタイミングで初めて監視を始める（switchToTab側を参照）。
       initChatCleanupSettingsListener();
@@ -3289,7 +3313,7 @@ function refreshDashboardIfActive(){
   }
 }
 let dashVisitorsRange = "today"; // "today"=本日の予定のみ／"upcoming"=今日以降（従来通り）
-// ある来客・出張が指定日を含む期間かどうか（終了日が未設定なら開始日=終了日として扱う）
+// ある出入予定が指定日を含む期間かどうか（終了日が未設定なら開始日=終了日として扱う）
 function visitorEntryCoversDate(v, dateStr){
   const end = v.endDate || v.date;
   return (v.date||"") <= dateStr && dateStr <= end;
@@ -3306,13 +3330,15 @@ document.querySelectorAll("#dash-visitors-range-toggle .seg-btn").forEach(btn=>{
     renderDashboardVisitorsCard();
   });
 });
-// ---- 来客・出張カード（来客・出張。来客・出張管理権限者は全員分、それ以外は自分が対象の分のみ） ----
+// ---- 出入予定カード（来客・役員。出入予定管理権限者は全員分、それ以外は自分が対象の分のみ） ----
 function renderDashboardVisitorsCard(){
   const visitorsBody = document.getElementById("dash-visitors-body");
   if(!visitorsBody) return;
   visitorsBody.innerHTML = "";
   const todayStrForVisitors = todayStr();
-  const visibleVisitors = getVisibleVisitorEntries();
+  const visibleVisitors = isVisitorManager
+    ? getVisitorSchedulesAll()
+    : getVisitorSchedulesAll().filter(v=> getVisitorHostEmails(v).includes(currentUser.email));
   const targetVisitors = dashVisitorsRange==="today"
     ? visibleVisitors
         .filter(v=> visitorEntryCoversDate(v, todayStrForVisitors))
@@ -3321,7 +3347,7 @@ function renderDashboardVisitorsCard(){
         .filter(v=> (v.date||"") >= todayStrForVisitors)
         .sort((a,b)=> (a.date+((a.time)||"")).localeCompare(b.date+((b.time)||"")));
   if(targetVisitors.length===0){
-    visitorsBody.innerHTML = `<div class="dash-empty">${dashVisitorsRange==="today" ? "本日の来客・出張はありません。" : "今後の来客・出張はありません。"}</div>`;
+    visitorsBody.innerHTML = `<div class="dash-empty">${dashVisitorsRange==="today" ? "本日の出入予定はありません。" : "今後の出入予定はありません。"}</div>`;
     return;
   }
   const table = document.createElement("table");
@@ -3332,7 +3358,7 @@ function renderDashboardVisitorsCard(){
     const nameWithCount = v.headcount ? `${v.visitorName||""}(${v.headcount}名)` : (v.visitorName||"");
     const tr = document.createElement("tr");
     tr.innerHTML =
-      `<td class="dvis-col-type"><span class="visitor-type-pill ${isOfficerRow ? "type-officer" : "type-visitor"}" style="padding:1px 7px;font-size:10.5px;">${isOfficerRow ? "出張" : "来客"}</span></td>` +
+      `<td class="dvis-col-type"><span class="visitor-type-pill ${isOfficerRow ? "type-officer" : "type-visitor"}" style="padding:1px 7px;font-size:10.5px;">${isOfficerRow ? "役員" : "来客"}</span></td>` +
       `<td class="dvis-col-name"><span class="dvis-clamp2">${escapeHtml(nameWithCount)}</span></td>` +
       `<td class="dvis-col-host"><span class="dvis-clamp2">${escapeHtml(formatVisitorHostNames(v))}</span></td>` +
       `<td class="dvis-col-datetime"><span class="dvis-clamp2">${escapeHtml(formatVisitorDateTimeRange(v))}</span></td>`;
@@ -3399,9 +3425,13 @@ function renderDashboard(){
         const row = document.createElement("div");
         row.className = "dash-row";
         const timeLabel = conv.lastAt ? formatChatTime(conv.lastAt) : "";
-        const onlineLabelHtml = isUserOnline(conv.otherEmail) ? `<span class="online-badge">アクティブ</span>` : "";
-        row.innerHTML = `<span>${conv.unread ? "● " : ""}${escapeHtml(conv.otherName)}${onlineLabelHtml}</span><span class="dash-row-sub">${escapeHtml(timeLabel)}</span>`;
-        row.addEventListener("click", ()=>{ switchToTab("chat"); openChatThread(conv.otherEmail, conv.otherName); });
+        const onlineLabelHtml = (!conv.group && isUserOnline(conv.otherEmail)) ? `<span class="online-badge">アクティブ</span>` : "";
+        row.innerHTML = `<span>${conv.unread ? "● " : ""}${conv.group ? "👥 " : ""}${escapeHtml(chatConvDisplayName(conv))}${onlineLabelHtml}</span><span class="dash-row-sub">${escapeHtml(timeLabel)}</span>`;
+        row.addEventListener("click", ()=>{
+          switchToTab("chat");
+          if(conv.group) openChatGroupThread(conv.groupId, chatConvDisplayName(conv));
+          else openChatThread(conv.otherEmail, conv.otherName);
+        });
         chatBody.appendChild(row);
       });
       const chatRemaining = chatConversations.length - 4;
@@ -3527,27 +3557,15 @@ function renderDashboard(){
   }
 
   // ---- カレンダー（月を前後に移動できる月間カレンダー。作成済みの年度の範囲内のみ） ----
-  // 2026-10-28：移動できる範囲は、カレンダータブで開いている年度ではなく、作成済みの年度（calendar_years）全体。
-  // 表示する月の休日データが、カレンダータブの年間データに無い場合は、公開済みデータ（まとめ1件）から取る。
   const fyStart = calFiscalYearStart ?? defaultFiscalYearStart();
-  const fyOfYm = (ym)=>{ const y = Math.floor((ym-1)/12), m = ym - y*12; return m >= 4 ? y : y-1; };
-  const fyCreated = (fy)=> calYearsAll.some(r=> r.year === String(fy));
-  const useCreated = calYearsFirstLoaded && calYearsAll.length > 0;
-  let minYm, maxYm;
-  if(useCreated){
-    const ys = calYearsAll.map(r=> Number(r.year)).filter(n=> n > 0);
-    minYm = Math.min(...ys)*12 + 4;
-    maxYm = (Math.max(...ys)+1)*12 + 3;
-  } else {
-    minYm = fyStart*12 + 4;
-    maxYm = (fyStart+1)*12 + 3;
-  }
+  // 年度の範囲：{fyStart}年4月 〜 {fyStart+1}年3月
+  const minYm = fyStart*12 + 4;
+  const maxYm = (fyStart+1)*12 + 3;
   let curYm = dashCalYear*12 + dashCalMonth;
   if(curYm < minYm){ curYm = minYm; }
   if(curYm > maxYm){ curYm = maxYm; }
   dashCalYear = Math.floor((curYm-1)/12);
   dashCalMonth = curYm - dashCalYear*12;
-  ensureDashCalMonthData(dashCalYear, dashCalMonth);
 
   const calBody = document.getElementById("dash-calendar-body");
   calBody.innerHTML = "";
@@ -3558,35 +3576,12 @@ function renderDashboard(){
   }catch(e){
     calBody.innerHTML = `<div class="dash-empty">カレンダーを表示できませんでした。</div>`;
   }
-  document.getElementById("dash-cal-prev-btn").disabled = useCreated ? (curYm <= minYm || !fyCreated(fyOfYm(curYm-1))) : (curYm <= minYm);
-  document.getElementById("dash-cal-next-btn").disabled = useCreated ? (curYm >= maxYm || !fyCreated(fyOfYm(curYm+1))) : (curYm >= maxYm);
+  document.getElementById("dash-cal-prev-btn").disabled = (curYm <= minYm);
+  document.getElementById("dash-cal-next-btn").disabled = (curYm >= maxYm);
 
   // カード本文を描画し終えた（＝実際の高さが確定した）このタイミングで、個人設定が無い場合のみ
   // 左右の高さバランスを再計算する。中身の分量は都度変わりうるため、描画のたびに再適用する。
   tryApplyOrgDashCardOrder();
-}
-// ダッシュボードのミニカレンダーが表示する月の休日データを用意する。
-// カレンダータブの年間データ（calDaysData）が別の年度・未読み込みで、ログイン時の窓（今月〜来月）にも無い月だけ、
-// 公開済みデータ（年度まとめ1件。無ければその月の日別ドキュメント）から取得して dashCalExtraData に入れる。
-const dashCalExtraData = {};        // "YYYY-MM-DD" -> {isHoliday,label}
-const dashCalExtraKeys = {};        // "YYYY-MM" -> 取得時の版数（同じ版数なら取り直さない）
-function ensureDashCalMonthData(y, m){
-  const ym = `${y}-${pad2(m)}`;
-  const fy = m >= 4 ? y : y-1;
-  const hasTabData = (fy === calFiscalYearStart) && Object.keys(calDaysData).length > 0;
-  if(hasTabData) return;
-  const now = new Date();
-  const curYm = now.getFullYear()*12 + now.getMonth()+1;
-  if(y*12 + m >= curYm && y*12 + m <= curYm + 1) return;   // 今月・来月はログイン時の窓で足りる
-  if(!calYearsFirstLoaded) return;
-  const ver = String(calYearLastPublishedMillis(fy));
-  if(dashCalExtraKeys[ym] === ver) return;
-  dashCalExtraKeys[ym] = ver;                                // 取得前に記録（失敗しても繰り返さない）
-  const startId = `${ym}-01`, endId = `${ym}-${pad2(new Date(y, m, 0).getDate())}`;
-  fetchPublishedRange(startId, endId).then(data=>{
-    Object.keys(data).forEach(k=>{ dashCalExtraData[k] = data[k]; });
-    refreshDashboardIfActive();
-  }).catch(e=>{ console.error("[ダッシュボードカレンダー取得エラー]", e); });
 }
 document.getElementById("dash-cal-prev-btn").addEventListener("click", ()=>{
   dashCalMonth--;
@@ -3627,11 +3622,13 @@ function switchToTab(viewName){
     chatLastLeftAt = Date.now();
     chatLastConvEmail = chatCurrentOtherEmail;
     chatLastConvName = chatCurrentOtherName;
+    chatLastConvGroup = chatCurrentGroup ? { id: chatCurrentGroup.id, name: chatCurrentGroup.name } : null;
     // スレッドの購読を止めないと、画面を離れた後も裏で監視が動き続け、
     // 新着メッセージが届くたびに自動で既読が付いてしまうため、ここで確実に停止する。
     stopChatThreadListeners();
     chatCurrentConversationId = null;
     chatCurrentOtherEmail = null;
+    chatCurrentGroup = null;
     chatThreadLatestMsgs = [];
   }
   document.querySelectorAll(".tab-btn").forEach(b=>{
@@ -3666,16 +3663,17 @@ function switchToTab(viewName){
     ensureEquipmentFullListener(); // 2026年10月：予約タブを開いた時だけ設備本体を全件購読する
   }
   if(viewName==="visitors"){
-    // 2026年10月：来客・出張・カレンダーの「全件（年間/全履歴）」購読は、来客・出張管理者
+    ensureVisitorTargetOfficersListener();
+    // 2026年10月：出入予定・カレンダーの「全件（年間/全履歴）」購読は、出入予定管理者
     // （isVisitorManager）だけに絞った。一般社員は自分がhostの予定しか表示しない仕様
     // （isVisitorManagerでの絞り込み、本関数下部参照）であり、直近30日＋将来分の軽量購読
     // （visitorSchedulesLight）・休日判定用の軽量カレンダー窓（calHolidayWindowData、直近2ヶ月分）
     // で実用上十分なため、全社員に全件購読のコストを負わせない（読み取り数削減、2026年10月）。
     if(isVisitorManager){
-      ensureVisitorSchedulesFullListener(); // 来客・出張タブを開いた時だけ、過去分も含む全件購読に切り替える
-      ensureCalendarFullYearListener(false); // 来客・出張カレンダーの休日ハイライトに年間データを使うため（編集中データは不要）
+      ensureVisitorSchedulesFullListener(); // 出入予定タブを開いた時だけ、過去分も含む全件購読に切り替える
+      ensureCalendarFullYearListener(false); // 出入予定カレンダーの休日ハイライトに年間データを使うため（編集中データは不要）
     }
-    try{ renderActiveVisitorView(); }catch(e){ console.error("[来客・出張タブの表示エラー]", e); }
+    try{ renderActiveVisitorView(); }catch(e){ console.error("[出入予定タブの表示エラー]", e); }
   }
   if(viewName==="dashboard"){
     try{ renderDashboard(); }catch(e){ console.error("[ダッシュボードの表示エラー]", e); }
@@ -3694,10 +3692,11 @@ function switchToTab(viewName){
     ensureEmployeesFullListener();
   }
   if(viewName==="chat"){
-    const canResume = chatLastConvEmail && (Date.now() - chatLastLeftAt < 30*60*1000);
+    const canResume = (chatLastConvEmail || chatLastConvGroup) && (Date.now() - chatLastLeftAt < 30*60*1000);
     stopChatThreadListeners();
     if(canResume){
-      openChatThread(chatLastConvEmail, chatLastConvName);
+      if(chatLastConvGroup) openChatGroupThread(chatLastConvGroup.id, chatLastConvGroup.name);
+      else openChatThread(chatLastConvEmail, chatLastConvName);
     } else {
       document.getElementById("chat-thread-view").style.display = "none";
       document.getElementById("chat-list-view").style.display = "block";
@@ -3740,8 +3739,8 @@ function applySavedTabOrder(){
   const nav = document.getElementById("main-tabs");
   const firstBtn = Array.from(nav.querySelectorAll(".tab-btn")).find(b => b.style.display !== "none");
   // 【2026-10-22 修正】この関数はスクリプトの途中（約3811行目）で呼ばれるため、その時点では
-  // これより後ろで宣言される let 変数（例：noticeCleanupRunning、
-  // chatListUnsub 等）がまだ初期化されていない。一番左のタブが「来客・出張」「予約」「お知らせ」など、
+  // これより後ろで宣言される let 変数（例：visitorTargetOfficersListenerStarted、noticeCleanupRunning、
+  // chatListUnsub 等）がまだ初期化されていない。一番左のタブが「出入予定」「予約」「お知らせ」など、
   // 開いた時に購読開始用の変数を触るタブだと「Cannot access '…' before initialization」で
   // スクリプト全体が途中で止まり、カレンダー・行き先などが一切表示されなくなっていた
   // （前田さんのAndroidで発生。端末ごとに保存された並び順の先頭タブによって起きる）。
@@ -3981,7 +3980,7 @@ function initCategoriesListener(){
   });
 }
 
-// 機材・予約タブを実際に開いた時だけ全件購読を開始する（1度だけ）。カレンダー・来客・出張と
+// 機材・予約タブを実際に開いた時だけ全件購読を開始する（1度だけ）。カレンダー・出入予定と
 // 同じ「ログイン時には読み込まない」パターン（2026年10月）。ダッシュボードの「今後の自分の予約」
 // 一覧から機材詳細へジャンプする場合（jumpToReservationForView/Edit）やキオスク予約表示
 // （reserveSignageEquipmentId、switchToTab("reserve")経由）でも、使う直前にこの関数を呼ぶ。
@@ -4432,14 +4431,14 @@ document.getElementById("checkout-modal-confirm").addEventListener("click", asyn
 });
 
 /* =========================================================
-   来客・出張
+   出入予定（来客・役員）
 ========================================================= */
 let editingVisitorId = null;
 let visitorHostEmails = []; // 対象社員（複数対応）のメールアドレス一覧
 let visitorHostNames = [];  // 上記に対応する表示名の一覧（同じ並び順）
 let visitorModalDate = "";
 let visitorModalEndDate = ""; // 終了日（任意。開始日と異なる日も指定可＝複数日の予定に対応）
-let visitorModalType = "visitor"; // "visitor"=来客 / "officer"=出張（画面表示は「出張」。来客・出張管理権限者のみ選択可）
+let visitorModalType = "visitor"; // "visitor"=来客 / "officer"=役員（役員は出入予定管理権限者のみ選択可）
 let visitorDateFilter = ""; // ""=すべて表示
 let visitorTypeFilter = ""; // ""=すべて／"visitor"／"officer"
 let visitorHostFilterEmail = null;
@@ -4496,19 +4495,19 @@ function formatVisitorDateTimeRange(v){
   const { start, end } = getVisitorDateTimeParts(v);
   return end ? `${start}${end}` : start;
 }
-// 来客・出張：ダッシュボードの「来客・出張カード」用の軽量購読（ログイン時から常時購読）。
+// 出入予定：ダッシュボードの「出入予定カード」用の軽量購読（ログイン時から常時購読）。
 // ダッシュボードは「本日分」「今日以降」しか表示しないが、複数日にまたがる予定（開始日が
 // 過去でも終了日が今日以降）を取りこぼさないよう、余裕を持って直近30日より新しいものを対象に
-// している（自動削除は既定14日のため、通常はこれで十分）。来客・出張タブを実際に開いた時だけ、
+// している（自動削除は既定14日のため、通常はこれで十分）。出入予定タブを実際に開いた時だけ、
 // 過去分も含む全件購読（visitorSchedulesFull）に切り替わる（ensureVisitorSchedulesFullListener参照。
 // カレンダー・wb_presetsと同じ「軽量＋タブ起動時フル」の二段構えパターン。2026年10月、
 // ログイン時に全件を無条件購読していたのを対策）。
 let visitorSchedulesLight = [];
-let visitorSchedulesFull = null; // 来客・出張タブを一度でも開くまではnullのまま（開いたら以後は全件を保持）
+let visitorSchedulesFull = null; // 出入予定タブを一度でも開くまではnullのまま（開いたら以後は全件を保持）
 function getVisitorSchedulesAll(){
   return visitorSchedulesFull || visitorSchedulesLight;
 }
-// 2026-10-15：軽量購読の読み取り範囲は「来客・出張の自動削除日数」（app_settings/visitor_cleanup）に合わせる。
+// 2026-10-15：軽量購読の読み取り範囲は「出入予定の自動削除日数」（app_settings/visitor_cleanup）に合わせる。
 // 削除日数Nの場合、最終日がN日以上前の予定は削除対象なので、読むのは開始日が「今日-(N-1)日」以降のもの
 // （N=1なら本日以降だけ）。開始日が範囲より前でも終了日が範囲内の複数日予定は、endDate条件の2本目の
 // クエリで拾う。日数設定はlocalStorageにキャッシュし、6時間ごとに1件だけ読み直す。
@@ -4522,10 +4521,10 @@ function readVisitorDaysCache(){
   return null;
 }
 async function fetchVisitorCleanupDays(){
-  let days = 1; // 設定ドキュメントが無い場合の既定（自動削除側の既定と同じ）
+  let days = 14; // 設定ドキュメントが無い場合の既定（自動削除側の既定と同じ）
   try{
     const sd = await getDoc(doc(db,"app_settings","visitor_cleanup"));
-    if(sd.exists() && sd.data().days){ days = Number(sd.data().days) || 1; }
+    if(sd.exists() && sd.data().days){ days = Number(sd.data().days) || 14; }
   }catch(e){ return null; }
   try{ localStorage.setItem(VISITOR_DAYS_CACHE_KEY, JSON.stringify({ days, ts:Date.now() })); }catch(e){}
   return days;
@@ -4555,20 +4554,20 @@ function startVisitorLightListeners(days){
   visitorLightUnsubs.push(onSnapshot(query(col, where("date",">=", startStr)), snap=>{
     visitorLightParts[0] = new Map(snap.docs.map(d=>[d.id, {id:d.id, ...d.data()}]));
     rebuildVisitorLight();
-  }, (err)=>{ console.error("[来客・出張取得エラー（軽量購読）]", err); }));
+  }, (err)=>{ console.error("[出入予定取得エラー（軽量購読）]", err); }));
   if(DIET.visitorWindow){
     // 開始日が範囲より前でも、終了日が範囲内の複数日予定を取りこぼさないための補助クエリ
     visitorLightUnsubs.push(onSnapshot(query(col, where("endDate",">=", startStr)), snap=>{
       visitorLightParts[1] = new Map(snap.docs.map(d=>[d.id, {id:d.id, ...d.data()}]));
       rebuildVisitorLight();
-    }, (err)=>{ console.error("[来客・出張取得エラー（軽量購読・複数日）]", err); }));
+    }, (err)=>{ console.error("[出入予定取得エラー（軽量購読・複数日）]", err); }));
   }
 }
 async function initVisitorSchedulesListener(){
   if(!DIET.visitorWindow){ startVisitorLightListeners(14); return; }
   const cached = readVisitorDaysCache();
   let days = cached ? cached.days : null;
-  if(days === null){ days = await fetchVisitorCleanupDays(); if(days === null) days = 1; }
+  if(days === null){ days = await fetchVisitorCleanupDays(); if(days === null) days = 14; }
   startVisitorLightListeners(days);
   if(cached && Date.now() - cached.ts > 6*60*60*1000){
     const fresh = await fetchVisitorCleanupDays();
@@ -4576,7 +4575,7 @@ async function initVisitorSchedulesListener(){
   }
 }
 let visitorSchedulesFullListenerStarted = false;
-// 来客・出張タブを実際に開いた時にだけ、過去分も含む全件購読を開始する（1度だけ）。
+// 出入予定タブを実際に開いた時にだけ、過去分も含む全件購読を開始する（1度だけ）。
 function ensureVisitorSchedulesFullListener(){
   if(visitorSchedulesFullListenerStarted) return;
   visitorSchedulesFullListenerStarted = true;
@@ -4587,25 +4586,39 @@ function ensureVisitorSchedulesFullListener(){
       renderActiveVisitorView();
     }
     refreshDashboardIfActive();
-  }, (err)=>{ console.error("[来客・出張取得エラー（全件購読）]", err); });
+  }, (err)=>{ console.error("[出入予定取得エラー（全件購読）]", err); });
+}
+// 出入予定タブを実際に開いた時にだけ、上記の監視をまとめて開始する（1度だけ）。
+// ダッシュボードには使われないため、ログイン直後には開始しない。
+let visitorTargetOfficersListenerStarted = false;
+function ensureVisitorTargetOfficersListener(){
+  if(visitorTargetOfficersListenerStarted) return;
+  visitorTargetOfficersListenerStarted = true;
+  initVisitorTargetOfficersListener();
+}
+// 出入予定：役員予定の対象にできる社員一覧（管理画面「出入予定管理」タブで設定）
+function initVisitorTargetOfficersListener(){
+  onSnapshot(collection(db,"visitor_target_officers"), snap=>{
+    visitorTargetOfficerEmails = snap.docs.map(d=>d.id);
+  }, (err)=>{ console.error("[出入予定：対象役員取得エラー]", err); });
 }
 let visitorCleanupRunning = false;
 const VISITOR_CLEANUP_INTERVAL_MS = 6*60*60*1000; // 6時間（予約・お知らせの自動削除と同じ間隔）
-// 過去の日付になった来客・出張を自動削除する（本人が対象の予定は誰でも、それ以外は来客・出張管理権限者のみ削除できる）
+// 過去の日付になった出入予定を自動削除する（本人が対象の予定は誰でも、それ以外は出入予定管理権限者のみ削除できる）
 // 予約・お知らせの自動削除（cleanupPastReservations／cleanupOldNotices）は、検証時の複数端末での
 // 再読み込み等で読み取りが積み重なるのを防ぐため、ブラウザごとにlocalStorageで前回実行時刻を記録し、
-// 一定時間以内の再実行をスキップするスロットリングが入っていたが、この来客・出張の自動削除だけ
+// 一定時間以内の再実行をスキップするスロットリングが入っていたが、この出入予定の自動削除だけ
 // 同様の対策が漏れており、ログイン・リロードのたびに毎回visitor_schedules全件スキャンが発生していた
 // （2026年10月、読み取り数の見直しにより、他の2つと揃える形で対応）。
 async function cleanupOldVisitorSchedules(){
-  // 2026-10-15：来客・出張の自動削除は、来客・出張管理権限者（管理者を含む）だけが走らせる。
+  // 2026-10-15：出入予定の自動削除は、出入予定管理権限者（管理者を含む）だけが走らせる。
   // 一般社員は、他人の期限切れ分まで6時間おきに全件読んでいた（削除できるのは自分が対象の分だけ）。
   if(DIET.cleanupScoped && !isVisitorManager) return;
   if(visitorCleanupRunning) return;
   if(!shouldRunLocalThrottledCleanup("visitorCleanupLastRun", VISITOR_CLEANUP_INTERVAL_MS)) return;
   visitorCleanupRunning = true;
   try{
-    let cleanupDays = 1;
+    let cleanupDays = 14;
     const fetchedDays = await fetchVisitorCleanupDays(); // 失敗時はnull（既定値のまま続行）。取得できた値は軽量購読用にキャッシュされる
     if(fetchedDays !== null) cleanupDays = fetchedDays;
     const cutoff = new Date(Date.now() - cleanupDays*24*60*60*1000);
@@ -4621,32 +4634,20 @@ async function cleanupOldVisitorSchedules(){
     if(expired.length===0) return;
     const targets = isVisitorManager
       ? expired
-      : expired.filter(d => (d.data().type||"visitor") !== "officer" && getVisitorHostEmails(d.data()).includes(currentUser.email));
+      : expired.filter(d => getVisitorHostEmails(d.data()).includes(currentUser.email));
     if(targets.length===0) return;
     for(const d of targets){
       try{ await deleteDoc(doc(db,"visitor_schedules", d.id)); }catch(e){ /* 1件失敗しても他の削除は続行 */ }
     }
   }catch(e){
-    console.error("[来客・出張自動削除エラー]", e);
+    console.error("[出入予定自動削除エラー]", e);
   }finally{
     visitorCleanupRunning = false;
   }
 }
-// 2026-10-29：表示範囲。来客は「来客・出張管理権限者＝全員分／一般＝自分が対象の分だけ」、出張は全員が全員分を見られる。
-function getVisibleVisitorEntries(){
-  const all = getVisitorSchedulesAll();
-  if(isVisitorManager) return all;
-  return all.filter(v=> (v.type||"visitor")==="officer" || getVisitorHostEmails(v).includes(currentUser.email) || isVisitorShownToCreator(v));
-}
-// 2026-10-29：他の人が対応する来客を登録した人（作成者）が、「自分の予定に表示する」を選んだ場合は、作成者にも見える
-function isVisitorShownToCreator(v){
-  return !!v && v.showToCreator === true && !!v.createdByEmail && v.createdByEmail === currentUser.email;
-}
 function canEditVisitorEntry(v){
-  // 2026-10-29：出張の編集・削除は来客・出張管理権限者のみ。来客は、管理権限者、または対象社員のうち誰か1人でも編集・削除可
-  if(isVisitorManager) return true;
-  if((v.type||"visitor")==="officer") return false;
-  return getVisitorHostEmails(v).includes(currentUser.email) || isVisitorShownToCreator(v);
+  // 来客・役員のどちらも、出入予定管理権限者、または対象社員のうち誰か1人でも編集・削除可
+  return isVisitorManager || getVisitorHostEmails(v).includes(currentUser.email);
 }
 // 対象社員・日付の絞り込みを単純なドロップダウンにする。
 // 選択肢は固定リストではなく、その時点で（自分に見えている）一覧に実際に登場している
@@ -4655,7 +4656,9 @@ function populateVisitorFilterSelects(){
   const hostSel = document.getElementById("visitor-host-filter-select");
   const dateSel = document.getElementById("visitor-date-filter-select");
   if(!hostSel || !dateSel) return;
-  const visible = getVisibleVisitorEntries();
+  const visible = isVisitorManager
+    ? getVisitorSchedulesAll()
+    : getVisitorSchedulesAll().filter(v=> getVisitorHostEmails(v).includes(currentUser.email));
 
   const hostMap = new Map(); // email -> name
   visible.forEach(v=>{
@@ -4686,7 +4689,7 @@ document.getElementById("visitor-date-filter-select").addEventListener("change",
   visitorDateFilter = e.target.value === "__today__" ? todayStr() : (e.target.value || "");
   renderVisitorsTab(); // 日付での絞り込みは一覧表示のみが対象（カレンダー表示は月送りで日付を選ぶため）
 });
-// 種別の絞り込み：「来客」「出張」の2つはグループ内でのトグル。
+// 種別の絞り込み：「来客」「役員」の2つはグループ内でのトグル。
 // 「すべて」はグループ外の独立ボタン（右端配置）で、種別だけでなく社員・日付の条件もまとめて解除する。
 function updateVisitorTypeFilterUI(){
   document.querySelectorAll("#visitor-type-filter-toggle .visitor-type-pill-btn").forEach(b=>{
@@ -4733,7 +4736,7 @@ document.querySelectorAll("#visitor-view-toggle .seg-btn").forEach(btn=>{
     renderActiveVisitorView();
   });
 });
-// ダッシュボードの来客・出張カードから、該当日付のカレンダー表示へジャンプする
+// ダッシュボードの出入予定カードから、該当日付のカレンダー表示へジャンプする
 function jumpToVisitorCalendarDate(dateStr){
   switchToTab("visitors");
   setVisitorViewMode("calendar");
@@ -4778,7 +4781,7 @@ function daysInVisitorCalMonth(){
   const [y,m] = visitorCalMonth.split("-").map(Number);
   return new Date(y, m, 0).getDate();
 }
-// 来客・出張のカレンダー表示：選択した月の日付を1日ずつ行として並べ、各日の来客・出張をピル表示する。
+// 出入予定のカレンダー表示：選択した月の日付を1日ずつ行として並べ、各日の出入予定をピル表示する。
 // 対象社員が複数日にまたがる予定（終了日が開始日と異なる）も、一覧表示同様に開始日の行にのみ表示する。
 function renderVisitorCalendar(){
   const wrap = document.getElementById("visitor-cal-panels");
@@ -4790,7 +4793,9 @@ function renderVisitorCalendar(){
   const weekdayLabels = ["日","月","火","水","木","金","土"];
   const today = todayStr();
 
-  const visible = getVisibleVisitorEntries();
+  const visible = isVisitorManager
+    ? getVisitorSchedulesAll()
+    : getVisitorSchedulesAll().filter(v=> getVisitorHostEmails(v).includes(currentUser.email));
   let filtered = visible;
   if(visitorTypeFilter) filtered = filtered.filter(v=> (v.type||"visitor")===visitorTypeFilter);
   if(visitorHostFilterEmail) filtered = filtered.filter(v=> getVisitorHostEmails(v).includes(visitorHostFilterEmail));
@@ -4823,13 +4828,13 @@ function renderVisitorCalendar(){
     if(isDateHolidaySync(dateStr)) head.classList.add("vcal-holiday");
     if(dateStr===today) head.classList.add("vcal-today");
     head.innerHTML = `<span class="vcal-day-num">${day}</span><span class="vcal-day-dow">(${weekdayLabels[dow]})</span>`;
-    head.title = `クリックしてこの日の${visitorKindLabel()}を追加`;
+    head.title = "クリックしてこの日の出入予定を追加";
     head.addEventListener("click", ()=> openVisitorModal(null, dateStr));
     row.appendChild(head);
 
     const body = document.createElement("div");
     body.className = "vcal-day-body";
-    body.title = `クリックしてこの日の${visitorKindLabel()}を追加`;
+    body.title = "クリックしてこの日の出入予定を追加";
     const dayEntries = (byDate[dateStr]||[]).slice().sort((a,b)=> ((a.v.time)||"").localeCompare((b.v.time)||""));
     if(dayEntries.length===0){
       body.innerHTML = `<div class="vcal-day-empty">予定なし</div>`;
@@ -4847,17 +4852,15 @@ function renderVisitorCalendar(){
         }
         const entry = document.createElement("div");
         entry.className = "vcal-entry" + (isMultiDay ? " vcal-entry-period" : "");
-        const canEditEntry = canEditVisitorEntry(v);
-        entry.title = canEditEntry ? "クリックして編集" : "";
-        if(!canEditEntry) entry.style.cursor = "default";
+        entry.title = "クリックして編集";
         entry.innerHTML =
-          `<span class="visitor-type-pill ${isOfficer ? "type-officer" : "type-visitor"}" style="padding:1px 7px;font-size:10.5px;">${isOfficer ? "出張" : "来客"}</span>` +
+          `<span class="visitor-type-pill ${isOfficer ? "type-officer" : "type-visitor"}" style="padding:1px 7px;font-size:10.5px;">${isOfficer ? "役員" : "来客"}</span>` +
           `<span class="vcal-entry-time">${escapeHtml(timeLabel)}</span>` +
           `<span class="vcal-entry-name">${escapeHtml(nameWithCount)}</span>` +
           `<span class="vcal-entry-host">${escapeHtml(formatVisitorHostNames(v))}</span>`;
         entry.addEventListener("click", (e)=>{
           e.stopPropagation();
-          if(canEditEntry) openVisitorModal(v);   // 2026-10-29：編集できない予定（他人の出張など）は開かない
+          openVisitorModal(v);
         });
         body.appendChild(entry);
       });
@@ -4871,14 +4874,16 @@ function renderVisitorsTab(){
   const body = document.getElementById("visitor-list");
   if(!body) return;
   body.innerHTML = "";
-  // 対象社員は自分の来客・出張のみ、来客・出張管理権限者は全件を表示する
-  const visible = getVisibleVisitorEntries();
+  // 対象社員は自分の出入予定のみ、出入予定管理権限者は全件を表示する
+  const visible = isVisitorManager
+    ? getVisitorSchedulesAll()
+    : getVisitorSchedulesAll().filter(v=> getVisitorHostEmails(v).includes(currentUser.email));
   let filtered = visitorDateFilter ? visible.filter(v=> v.date===visitorDateFilter) : visible;
   if(visitorTypeFilter) filtered = filtered.filter(v=> (v.type||"visitor")===visitorTypeFilter);
   if(visitorHostFilterEmail) filtered = filtered.filter(v=> getVisitorHostEmails(v).includes(visitorHostFilterEmail));
   const sorted = filtered.slice().sort((a,b)=> (a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
   if(sorted.length===0){
-    body.innerHTML = `<div style="color:var(--muted);text-align:center;padding:24px;">${(visitorDateFilter||visitorTypeFilter||visitorHostFilterEmail) ? "条件に一致する来客・出張はありません。" : "来客・出張はまだ登録されていません。"}</div>`;
+    body.innerHTML = `<div style="color:var(--muted);text-align:center;padding:24px;">${(visitorDateFilter||visitorTypeFilter||visitorHostFilterEmail) ? "条件に一致する出入予定はありません。" : "出入予定はまだ登録されていません。"}</div>`;
     return;
   }
   const table = document.createElement("table");
@@ -4891,7 +4896,7 @@ function renderVisitorsTab(){
     const isOfficer = (v.type||"visitor")==="officer";
     const tdType = document.createElement("td");
     tdType.className = "vt-col-type";
-    tdType.innerHTML = `<span class="visitor-type-pill ${isOfficer ? "type-officer" : "type-visitor"}">${isOfficer ? "出張" : "来客"}</span>`;
+    tdType.innerHTML = `<span class="visitor-type-pill ${isOfficer ? "type-officer" : "type-visitor"}">${isOfficer ? "役員" : "来客"}</span>`;
     const tdName = document.createElement("td");
     tdName.className = "vt-col-name";
     const nameWithCount = v.headcount ? `${v.visitorName||""}(${v.headcount}名)` : (v.visitorName||"");
@@ -4924,13 +4929,13 @@ function renderVisitorsTab(){
       delBtn.style.cssText = "border:1px solid var(--danger);color:var(--danger);font-size:12px;padding:4px 8px;";
       delBtn.textContent = "削除";
       delBtn.addEventListener("click", async ()=>{
-        if(!confirm(`「${v.visitorName||""}」の${visitorKindLabel()}を削除しますか？`)) return;
+        if(!confirm(`「${v.visitorName||""}」の出入予定を削除しますか？`)) return;
         try{
           await deleteDoc(doc(db,"visitor_schedules", v.id));
           toast("削除しました。");
         }catch(e){
           if(e && e.code === "permission-denied"){
-            toast(`この${visitorKindLabel()}を削除する権限がありません。Firestoreのセキュリティルールが最新の内容で公開されているかご確認ください。`);
+            toast("この出入予定を削除する権限がありません。Firestoreのセキュリティルールが最新の内容で公開されているかご確認ください。");
           } else {
             toast("削除に失敗しました。しばらくしてから再度お試しください。");
           }
@@ -4953,17 +4958,6 @@ function setVisitorHosts(emps){
   const display = document.getElementById("visitor-host-display");
   display.textContent = visitorHostNames.length>0 ? visitorHostNames.join("、") : "未選択";
   display.style.color = visitorHostNames.length>0 ? "var(--text)" : "var(--muted)";
-  updateVisitorShowToCreatorField();
-}
-// 「自分の予定に表示する」チェックは、来客で、かつ自分が作成者（新規は本人）で、対応する社員に自分が入っていない時だけ表示する
-let editingVisitorCreatedBy = null;
-function updateVisitorShowToCreatorField(){
-  const field = document.getElementById("visitor-show-to-creator-field");
-  if(!field) return;
-  const isVisitorType = visitorModalType !== "officer";
-  const iAmCreator = !editingVisitorId || editingVisitorCreatedBy === currentUser.email;
-  const hostsExcludeMe = visitorHostEmails.length > 0 && !visitorHostEmails.includes(currentUser.email);
-  field.style.display = (isVisitorType && iAmCreator && hostsExcludeMe) ? "" : "none";
 }
 function setVisitorModalDate(dateStr){
   visitorModalDate = dateStr || "";
@@ -4977,16 +4971,15 @@ function setVisitorModalEndDate(dateStr){
   el.textContent = visitorModalEndDate ? formatDateJP(visitorModalEndDate) : "未設定";
   el.style.color = visitorModalEndDate ? "var(--text)" : "var(--muted)";
 }
-// 種別（来客／出張）に応じて、モーダル内の項目ラベル・表示を切り替える
+// 種別（来客／役員）に応じて、モーダル内の項目ラベル・表示を切り替える
 function applyVisitorTypeUI(type){
   document.getElementById("visitor-name-label").textContent = type==="officer" ? "予定内容" : "来客者名";
-  document.getElementById("visitor-host-label").textContent = type==="officer" ? "対象社員（複数可）" : "対応する社員（複数可）";
+  document.getElementById("visitor-host-label").textContent = type==="officer" ? "対象役員（複数可）" : "対応する社員（複数可）";
   document.getElementById("visitor-datetime-label").textContent = type==="officer" ? "開始日時（時刻は任意）" : "開始日時";
   document.getElementById("visitor-headcount-field").style.display = type==="officer" ? "none" : "";
   document.querySelectorAll("#visitor-type-toggle .seg-btn").forEach(b=>{
     b.classList.toggle("active", b.dataset.visitortype===type);
   });
-  updateVisitorShowToCreatorField();
 }
 document.querySelectorAll("#visitor-type-toggle .seg-btn").forEach(btn=>{
   btn.addEventListener("click", ()=>{
@@ -5005,18 +4998,12 @@ document.querySelectorAll("#visitor-type-toggle .seg-btn").forEach(btn=>{
     setTimeFieldValue(timeBtn, timeBtn.dataset.value || "", type==="officer" ? "未設定（任意）" : "未設定");
   });
 });
-// 一般ユーザーは来客のみ扱うため、通知・確認文言は「来客」、権限保持者は「来客・出張」
-function visitorKindLabel(){ return isVisitorManager ? "来客・出張" : "来客"; }
 function openVisitorModal(v, presetDate){
   editingVisitorId = v ? v.id : null;
-  editingVisitorCreatedBy = v ? (v.createdByEmail || null) : null;
-  document.getElementById("visitor-show-to-creator").checked = v ? (v.showToCreator === true) : true;   // 新規は初期値オン
   visitorModalType = v ? (v.type || "visitor") : "visitor";
   document.getElementById("visitor-type-field").style.display = isVisitorManager ? "" : "none";
   applyVisitorTypeUI(visitorModalType);
-  // 一般ユーザーは来客のみ扱うため、タイトルも「来客」だけにする（権限保持者は来客・出張の両方）
-  { const kind = isVisitorManager ? "来客・出張" : "来客";
-    document.getElementById("visitor-modal-title").textContent = v ? `${kind}を編集` : `${kind}を追加`; }
+  document.getElementById("visitor-modal-title").textContent = v ? "出入予定を編集" : "出入予定を追加";
   document.getElementById("visitor-name-input").value = v ? (v.visitorName||"") : "";
   if(v){
     const emails = getVisitorHostEmails(v);
@@ -5040,10 +5027,11 @@ function openVisitorModal(v, presetDate){
 document.getElementById("visitor-new-btn").addEventListener("click", ()=> openVisitorModal(null));
 document.getElementById("visitor-host-pick-btn").addEventListener("click", async ()=>{
   if(visitorModalType==="officer"){
-    // 2026-10-23：出張の対象は全社員から選べる。選択画面は、既定で所属「役員」の絞り込みが効いた状態で開く
-    // （部署プルダウンで「すべて」や他の部署へ切り替え可能）。所属「役員」が未登録の場合は絞り込みなし。
-    const officerDept = departmentsAll.find(d=>d.name==="役員");
-    const emps = await openEmployeePicker({ multi:true, preselectedEmails: visitorHostEmails, defaultDeptId: officerDept ? officerDept.id : undefined });
+    if(visitorTargetOfficerEmails.length===0){
+      document.getElementById("visitor-modal-error").textContent = "対象役員が登録されていません。管理画面「出入予定管理」で設定してください。";
+      return;
+    }
+    const emps = await openEmployeePicker({ multi:true, restrictToEmails: visitorTargetOfficerEmails, preselectedEmails: visitorHostEmails });
     if(emps) setVisitorHosts(emps);
   } else {
     const emps = await openEmployeePicker({ multi:true, preselectedEmails: visitorHostEmails });
@@ -5058,7 +5046,7 @@ document.getElementById("visitor-date-picker").addEventListener("click", (e)=>{
 document.getElementById("visitor-time-btn").addEventListener("click", (e)=>{
   const el = e.currentTarget;
   openTimePicker(el, el.dataset.value, {
-    stepMinutes: 30, minTime: "06:00", maxTime: "20:00",
+    stepMinutes: 5, minTime: "06:00", maxTime: "20:00",
     onSelect: (v)=> setTimeFieldValue(el, v)
   });
 });
@@ -5071,7 +5059,7 @@ document.getElementById("visitor-enddate-picker").addEventListener("click", (e)=
 document.getElementById("visitor-endtime-btn").addEventListener("click", (e)=>{
   const el = e.currentTarget;
   openTimePicker(el, el.dataset.value, {
-    stepMinutes: 30, minTime: "06:00", maxTime: "20:00",
+    stepMinutes: 5, minTime: "06:00", maxTime: "20:00",
     onSelect: (v)=> setTimeFieldValue(el, v, "未設定")
   });
 });
@@ -5111,12 +5099,12 @@ document.getElementById("visitor-modal-save").addEventListener("click", async ()
   const headcount = (type==="visitor" && headcountRaw) ? Math.max(1, Number(headcountRaw)||0) : null;
   const purpose = document.getElementById("visitor-purpose-input").value.trim();
   const nameLabel = type==="officer" ? "予定内容" : "来客者名";
-  const hostLabel = type==="officer" ? "対象社員" : "対応する社員";
+  const hostLabel = type==="officer" ? "対象役員" : "対応する社員";
   if(!visitorName){ errEl.textContent = `${nameLabel}を入力してください。`; return; }
   if(visitorHostEmails.length===0){ errEl.textContent = `${hostLabel}を選択してください。`; return; }
   if(!visitorModalDate){ errEl.textContent = "日付を選択してください。"; return; }
-  if(type==="visitor" && !time){ errEl.textContent = "開始時刻を選択してください。"; return; } // 出張は時刻を任意とする
-  if(type==="officer" && !isVisitorManager){ errEl.textContent = "出張の登録には来客・出張管理権限が必要です。"; return; }
+  if(type==="visitor" && !time){ errEl.textContent = "開始時刻を選択してください。"; return; } // 役員予定は時刻を任意とする
+  if(type==="officer" && !isVisitorManager){ errEl.textContent = "役員予定の登録には出入予定管理権限が必要です。"; return; }
   const endDate = visitorModalEndDate || "";
   const endTime = document.getElementById("visitor-endtime-btn").dataset.value || "";
   // 終了時刻は常に任意。ただし終了時刻だけ指定して終了日が未指定、という状態は不可とする
@@ -5155,28 +5143,24 @@ document.getElementById("visitor-modal-save").addEventListener("click", async ()
     updatedBy: currentUser.email,
     updatedAt: new Date().toISOString()
   };
-  // 「自分の予定に表示する」：チェックが画面に出ている時だけ値を書く（出ていない時は、既存の値を変えない）
-  if(document.getElementById("visitor-show-to-creator-field").style.display !== "none"){
-    payload.showToCreator = !!document.getElementById("visitor-show-to-creator").checked;
-  }
   try{
     if(editingVisitorId){
       await updateDoc(doc(db,"visitor_schedules", editingVisitorId), payload);
-      toast(`${visitorKindLabel()}を更新しました。`);
+      toast("出入予定を更新しました。");
     } else {
       payload.createdByEmail = currentUser.email;
       payload.createdAt = new Date().toISOString();
       await addDoc(collection(db,"visitor_schedules"), payload);
-      toast(`${visitorKindLabel()}を追加しました。`);
+      toast("出入予定を追加しました。");
     }
     document.getElementById("visitor-modal").classList.remove("show");
   }catch(e){
     if(e && e.code === "not-found" && editingVisitorId){
-      errEl.textContent = `この${visitorKindLabel()}はすでに削除されています（他の人が削除した可能性があります）。画面を閉じて、一覧を確認してください。`;
+      errEl.textContent = "この出入予定はすでに削除されています（他の人が削除した可能性があります）。画面を閉じて、一覧を確認してください。";
     } else if(e && e.code === "permission-denied"){
       errEl.textContent = editingVisitorId
-        ? `この${visitorKindLabel()}を更新する権限がありません。Firestoreのセキュリティルールが最新の内容で公開されているかご確認ください。`
-        : `この${visitorKindLabel()}を登録する権限がありません。Firestoreのセキュリティルールが最新の内容で公開されているかご確認ください。`;
+        ? "この出入予定を更新する権限がありません。Firestoreのセキュリティルールが最新の内容で公開されているかご確認ください。"
+        : "この出入予定を登録する権限がありません。Firestoreのセキュリティルールが最新の内容で公開されているかご確認ください。";
     } else {
       errEl.textContent = "保存に失敗しました。しばらくしてから再度お試しください。";
     }
@@ -7102,20 +7086,6 @@ function validMasterBundle(d){
   const okIds = a => a.every(x => x && typeof x.id === "string" && x.id);
   return okIds(d.departments) && okIds(d.wbStatuses) && okIds(d.categories);
 }
-// 2026-10-28：画面側（index.html）で設備カテゴリを新規作成した時に、まとめを1回だけ作り直す（めったに起きない操作。読み取り約18件）。
-// 通常のマスター編集は管理画面で行い、そちらがまとめを同期する。失敗しても、管理画面を開いた時に同期される。
-async function rebuildMasterBundleOnce(){
-  if(!DIET.masterBundle) return;
-  try{
-    const snaps = await Promise.all(["departments","wb_statuses","equipment_categories"].map(n=> getDocs(collection(db,n))));
-    const mk = sn => sn.docs.map(x=>({ id:x.id, ...x.data() }));
-    const body = { departments: mk(snaps[0]), wbStatuses: mk(snaps[1]), categories: mk(snaps[2]) };
-    if(body.departments.length === 0 || body.wbStatuses.length === 0 || body.categories.length === 0) return;
-    const payload = { ...body, v: Date.now(), counts:{ departments:body.departments.length, wbStatuses:body.wbStatuses.length, categories:body.categories.length }, updatedBy: currentUser.email };
-    if(new TextEncoder().encode(JSON.stringify(payload)).length > MASTER_BUNDLE_MAX_BYTES) return;
-    await setDoc(doc(db,"master_bundle","main"), payload);
-  }catch(e){ console.error("[マスターまとめ再作成エラー]", e); }
-}
 let masterLegacyStarted = false, masterBundleUnsub = null, masterBundleTimer = null;
 function startLegacyMasterListeners(){
   if(masterLegacyStarted) return;
@@ -7129,11 +7099,8 @@ function startLegacyMasterListeners(){
 function initMasterDataListeners(){
   const canWrite = !!(isAdmin || isWhereaboutsEditor || isEquipmentManager);
   if(!DIET.masterBundle){ startLegacyMasterListeners(); return; }
-  if(canWrite && !DIET.editorMasterBundle){
+  if(canWrite){
     // マスター編集権限者：従来の3購読＋まとめの同期役（まとめ自体の読み取りは1件）
-    // 2026-10-28：通常は下の「まとめ1件」方式を使う（?diet=0 の時だけこの従来方式）。
-    //   理由：所属・行き先ステータス・設備カテゴリを編集するのは管理画面（admin.html）で、そこがまとめを同期している。
-    //   編集権限者の端末が毎回3コレクション（約18件）を購読し、起動・無操作からの再開のたびに再課金されていたため。
     masterSyncActive = true;
     onSnapshot(doc(db,"master_bundle","main"), { includeMetadataChanges:true }, snap=>{
       if(snap.metadata && snap.metadata.fromCache) return;
@@ -7395,6 +7362,14 @@ async function rosterMergeEntries(map){
 // そのままログイン後に該当のチャット画面を自動的に開く。
 // 社員名簿（employeesAll）が読み込まれるまで名前が引けないため、initEmployeesListener()側からも呼ぶ。
 function openChatFromUrlIfNeeded(){
+  if(urlPreselect.chatgroup && currentUser){
+    const gid = urlPreselect.chatgroup;
+    urlPreselect.chatgroup = null;
+    history.replaceState(null, "", location.pathname);
+    switchToTab("chat");
+    openChatGroupThread(gid, "");
+    return;
+  }
   if(!urlPreselect.chat || !currentUser) return;
   ensureEmployeesFullListener(); // 2026年10月：名前解決のため社員名簿の全件購読を開始する（未開始時のみ）
   const otherEmail = urlPreselect.chat;
@@ -7621,7 +7596,7 @@ function isNowInWorkWindow(){
 }
 
 // 今日がカレンダー上で休日に設定されているか。
-// calDaysData（カレンダー・来客・出張タブを開くと読み込まれる年間データ）があればそちらを優先し、
+// calDaysData（カレンダー・出入予定タブを開くと読み込まれる年間データ）があればそちらを優先し、
 // 無ければ calHolidayWindowData（ログイン時から常に読み込まれている、直近期間だけの軽量データ。
 // 2026年10月、カレンダー本体の年間購読を遅延読み込み化した際に追加）にフォールバックする。
 function isTodayHoliday(){
@@ -10184,16 +10159,16 @@ function initCalendarTab(){
   loadCalendarYear(calFiscalYearStart);
 }
 // カレンダー本体（年間最大366日ぶん、loadCalendarYear）の購読は重いため、ログイン時には行わず
-// 「カレンダー」「来客・出張」タブを実際に開いた最初の1回だけ開始する（2回目以降は既にリアルタイム
+// 「カレンダー」「出入予定」タブを実際に開いた最初の1回だけ開始する（2回目以降は既にリアルタイム
 // 購読中なので何もしない）。行き先の休日自動判定など、タブを開かなくても必要になる分は
 // initCalHolidayWindowListener（ログイン時から常時購読）で別途カバーしている。
 let calFullYearListenerStarted = false;
 // 2026-10-14：calFullYearMode … "live"（編集中データの購読。編集権限者がカレンダータブを開いた時）／
-// "published"（公開済みバンドル。来客・出張タブだけを開いた編集権限者）。編集権限者が来客・出張タブだけを
+// "published"（公開済みバンドル。出入予定タブだけを開いた編集権限者）。編集権限者が出入予定タブだけを
 // 開いた場合は公開済みで足りるため、365件のライブ購読を避ける。後でカレンダータブを開いたら live に切り替える。
 let calFullYearMode = null;
 let calForcePublishedLoad = false;
-// needLive=false：来客・出張タブからの呼び出し（休日ハイライトに公開済みデータで足りる）
+// needLive=false：出入予定タブからの呼び出し（休日ハイライトに公開済みデータで足りる）
 function ensureCalendarFullYearListener(needLive=true){
   const wantPublished = !needLive && isCalendarEditor && DIET.editorCalLight;
   if(!calFullYearListenerStarted){
@@ -10203,7 +10178,7 @@ function ensureCalendarFullYearListener(needLive=true){
     try{ initCalendarTab(); } finally { calForcePublishedLoad = false; }
     return;
   }
-  // 来客・出張タブだけで開始済みの編集権限者が、後からカレンダータブを開いた：編集中データのライブ購読に切り替える
+  // 出入予定タブだけで開始済みの編集権限者が、後からカレンダータブを開いた：編集中データのライブ購読に切り替える
   if(needLive && calFullYearMode === "published"){
     calFullYearMode = "live";
     initCalendarTab();
@@ -10211,7 +10186,7 @@ function ensureCalendarFullYearListener(needLive=true){
 }
 // 行き先タブの「休日なら自動的に休みにする」判定・次稼働日（nextWorkingDayStr、最大14日先まで）の
 // 算出にだけ使う、軽量な期間限定の購読。ログイン時から常に動いている（全社員が使う機能のため）。
-// カレンダー・来客・出張タブを開くと、別途ensureCalendarFullYearListener()が年間ぶんを購読し、
+// カレンダー・出入予定タブを開くと、別途ensureCalendarFullYearListener()が年間ぶんを購読し、
 // isTodayHoliday()・isDateHolidaySync()はそちらのデータ（calDaysData）があれば優先して使う。
 let calWindowCacheMode = false;     // 2026-10-12：一般社員の窓を版数キャッシュで読んでいる間 true
 let calWindowRange = null;          // { startId, endId }
@@ -10438,19 +10413,14 @@ function initCalHolidayWindowListener(){
   }, (err)=>{ console.error("[休日判定用カレンダー取得エラー]", err); });
 }
 
-// 2026-10-28：前年度・翌年度ボタンは、管理画面で「年度作成」済みの年度（calendar_years にドキュメントがある年度）にだけ移動する。
-// 作成していない年度には移動しない（年度一覧がまだ届いていない間は従来どおり移動を許可する）。
-function moveCalYear(delta){
-  const target = calFiscalYearStart + delta;
-  if(calYearsFirstLoaded && !calYearsAll.some(y=> y.year === String(target))){
-    toast(`${target}年度のカレンダーは作成されていません。`);
-    return;
-  }
-  calFiscalYearStart = target;
+document.getElementById("cal-prev-year").addEventListener("click", ()=>{
+  calFiscalYearStart--;
   loadCalendarYear(calFiscalYearStart);
-}
-document.getElementById("cal-prev-year").addEventListener("click", ()=> moveCalYear(-1));
-document.getElementById("cal-next-year").addEventListener("click", ()=> moveCalYear(1));
+});
+document.getElementById("cal-next-year").addEventListener("click", ()=>{
+  calFiscalYearStart++;
+  loadCalendarYear(calFiscalYearStart);
+});
 function scrollToCalMonth(ym, attemptsLeft=40){
   const wrap = document.getElementById("cal-grid-wrap");
   const block = wrap && wrap.querySelector(`.cal-month-block[data-cal-ym="${ym}"]`);
@@ -10498,44 +10468,7 @@ function calYearStatus(year){
   if(!rec) return "published";
   return rec.status || "published";
 }
-// 2026-10-28 案B：「作成中の新年度」か。年度ドキュメントの status が "draft"（管理画面の年度作成で作られ、
-// まだ一度も「公開する」を押していない年度）、または年度ドキュメントがまだ無い年度。
-// 一度公開された年度（status が "published"、または status 無しの旧年度）は、以後ずっとこれに当たらない。
-function calYearIsInCreation(year){
-  const rec = calYearsAll.find(y=>y.year===String(year));
-  return !rec || rec.status === "draft";
-}
-// 公開済みの年度への編集（休日ON/OFF・備考）：画面に即反映し、公開データ＋年度まとめ＋版数を更新して全員へ反映する。
-// 連続操作でも互いのまとめを壊さないよう、書き込みは1件ずつ順番に行う。
-let calPublishedEditQueue = Promise.resolve();
-function applyPublishedCalEdit(dateStr, dayData){
-  calDaysData[dateStr] = { ...dayData };       // 自分の画面は待たずに更新
-  renderCalendar();
-  refreshDashboardIfActive();
-  const year = fiscalYearOfDateStr(dateStr);
-  const run = async ()=>{
-    await setDoc(doc(db,"calendar_days", dateStr), dayData);              // 編集用の原本（Excel出力・休日判定などが参照）
-    await setDoc(doc(db,"calendar_days_published", dateStr), dayData);    // 公開データ（まとめが使えない時の読み取り元）
-    const prev = calYearLastPublishedMillis(year) || 0;
-    const newVersion = Math.max(Date.now(), prev + 1);
-    await upsertCalBundleOnPublish(year, [[dateStr, dayData]], newVersion);
-    await setDoc(doc(db,"calendar_years", String(year)), { lastPublishedAt: DIET.calBundle ? Timestamp.fromMillis(newVersion) : serverTimestamp() }, { merge:true });
-  };
-  const p = calPublishedEditQueue.then(run);
-  calPublishedEditQueue = p.catch(()=>{});
-  p.catch(()=>{ try{ loadCalendarYear(calFiscalYearStart); }catch(e){} });   // 失敗時は表示を公開データに戻す
-  return p;
-}
-// 2026-10-28：未作成の年度（calendar_years に無い年度）への移動ボタンをグレーアウトする。
-function updateCalNavButtons(){
-  const prev = document.getElementById("cal-prev-year"), next = document.getElementById("cal-next-year");
-  if(!prev || !next || calFiscalYearStart === null || !calYearsFirstLoaded) return;
-  const has = (y)=> calYearsAll.some(r=> r.year === String(y));
-  prev.disabled = !has(calFiscalYearStart - 1);
-  next.disabled = !has(calFiscalYearStart + 1);
-}
 function updateCalStatusUI(){
-  updateCalNavButtons();
   const status = calYearStatus(calFiscalYearStart);
   const calBadge = document.getElementById("cal-status-badge");
   if(calBadge){
@@ -10626,7 +10559,6 @@ document.getElementById("cal-publish-btn")?.addEventListener("click", async ()=>
 // 編集操作のたびに呼び出す。対象の日付が属する年度を「編集中」に戻す（未公開の状態にする）。
 async function markCalYearAsDraft(dateStr){
   const year = fiscalYearOfDateStr(dateStr);
-  if(!calYearIsInCreation(year)) return;   // 2026-10-28 案B：公開済みの年度を「編集中」に戻すことはしない
   try{
     // pendingDates：前回の公開以降に変更があった日付の一覧。「公開する」を押した時に
     // 年度365日分をまるごと読み書きするのではなく、ここに記録された日付だけを
@@ -10634,23 +10566,15 @@ async function markCalYearAsDraft(dateStr){
     await setDoc(doc(db,"calendar_years", String(year)), { status: "draft", pendingDates: arrayUnion(dateStr) }, { merge:true });
   }catch(e){ /* 失敗しても日付データ自体の更新は別途行われているので致命的ではない */ }
 }
-let calLiveSubYear = null;
 function loadCalendarYear(year){
-  // 2026-10-28 案B：編集権限者がライブ購読（calendar_days 365件）を使うのは「作成中の新年度」だけ。
-  // 公開済みの年度は、一般社員と同じ公開データ（年度まとめ1件＋版数キャッシュ）で読む。
-  const wantLive = isCalendarEditor && !calForcePublishedLoad;
-  if(wantLive && !calYearsFirstLoaded) return;   // 年度の状態が分かるまで待つ（届けば listener から再度呼ばれる）
-  const live = wantLive && calYearIsInCreation(year);
-  if(live && calDaysUnsub && calLiveSubYear === year){ updateCalStatusUI(); return; }  // 同じ年度を購読中なら張り直さない
-  if(calDaysUnsub){ calDaysUnsub(); calDaysUnsub = null; calLiveSubYear = null; }
+  if(calDaysUnsub){ calDaysUnsub(); calDaysUnsub = null; }
   document.getElementById("cal-year-label").textContent = `${year}年度（${year}/4〜${year+1}/3）`;
   updateCalStatusUI();
   const startId = `${year}-04-01`;
   const endId = `${year+1}-03-31`;
   // 編集権限者は編集中(ライブ)のデータを見る（リアルタイム購読のまま）。
-  // ただし来客・出張タブだけを開いた場合（calForcePublishedLoad）は公開済みバンドルで足りるため下の経路へ進む。
-  if(live){
-    calLiveSubYear = year;
+  // ただし出入予定タブだけを開いた場合（calForcePublishedLoad）は公開済みバンドルで足りるため下の経路へ進む。
+  if(isCalendarEditor && !calForcePublishedLoad){
     const q = query(collection(db,"calendar_days"), where(documentId(), ">=", startId), where(documentId(), "<=", endId));
     calDaysUnsub = onSnapshot(q, snap=>{
       calDaysData = {};
@@ -10671,7 +10595,6 @@ function loadCalendarYear(year){
   // ライブ購読（onSnapshot）のまま年度まるごと（最大366件）購読すると、ログイン・タブ切替の
   // たびに読み取りが発生してしまうため、ローカル保存（localStorage）＋版数マーカーによる
   // キャッシュを使い、実際に公開操作があった時だけ再取得する（loadCalendarYearFromCacheOrFetch）。
-  if(isCalendarEditor){ backfillLastPublishedAtIfMissing(year); ensureCalBundlesForEditor(); }
   loadCalendarYearFromCacheOrFetch(year, startId, endId);
 }
 // calendar_years/{year}.lastPublishedAt：公開操作のたびに更新される版数マーカー。
@@ -10812,10 +10735,10 @@ function buildCalMonthBlock(y, m){
         td.className = "cal-day-cell";
       } else {
         const dateStr = `${y}-${pad2(m)}-${pad2(dayNum)}`;
-        // calDaysData（カレンダー・来客・出張タブを開くと読み込まれる年間データ）が無ければ、
+        // calDaysData（カレンダー・出入予定タブを開くと読み込まれる年間データ）が無ければ、
         // ログイン時から常時読み込まれている直近期間のcalHolidayWindowDataにフォールバックする
         // （ダッシュボードのミニカレンダーは、タブを開かなくても最初から表示されるため）。
-        const info = calDaysData[dateStr] || calHolidayWindowData[dateStr] || dashCalExtraData[dateStr] || {};
+        const info = calDaysData[dateStr] || calHolidayWindowData[dateStr] || {};
         const isSatHolidayNote = (col===6) && info.isHoliday && !!(info.label && info.label.trim());
         const isToday = dateStr === todayStr();
         td.className = "cal-day-cell" + (info.isHoliday ? " cal-holiday" : "") + (isSatHolidayNote ? " cal-sat-holiday-note" : "") + (isToday ? " cal-today" : "") + (isCalendarEditor ? " cal-clickable" : "");
@@ -10858,13 +10781,11 @@ async function toggleCalHoliday(dateStr){
   if(!isCalendarEditor) return;
   const current = calDaysData[dateStr] || {};
   try{
-    const dayData = { isHoliday: !current.isHoliday, label: current.label || "" };
-    if(calYearIsInCreation(fiscalYearOfDateStr(dateStr))){
-      await setDoc(doc(db,"calendar_days", dateStr), dayData);
-      await markCalYearAsDraft(dateStr);
-    } else {
-      await applyPublishedCalEdit(dateStr, dayData);   // 公開済みの年度：その場で全員に反映
-    }
+    await setDoc(doc(db,"calendar_days", dateStr), {
+      isHoliday: !current.isHoliday,
+      label: current.label || ""
+    });
+    await markCalYearAsDraft(dateStr);
   }catch(e){
     toast("更新に失敗しました。権限をご確認ください。");
   }
@@ -10877,6 +10798,7 @@ function editCalLabel(dateStr){
   const current = calDaysData[dateStr] || {};
   document.getElementById("cal-label-modal-title").textContent = `${formatDateJP(dateStr)}の名称・備考`;
   document.getElementById("cal-label-input").value = current.label || "";
+  document.getElementById("cal-label-publish-now").checked = false;
   document.getElementById("cal-label-error").textContent = "";
   document.getElementById("cal-label-modal").classList.add("show");
 }
@@ -10893,18 +10815,31 @@ document.getElementById("cal-label-save-btn").addEventListener("click", async ()
   if(!dateStr) return;
   const current = calDaysData[dateStr] || {};
   const input = document.getElementById("cal-label-input").value;
+  const publishNow = document.getElementById("cal-label-publish-now").checked;
   try{
     const dayData = {
       isHoliday: !!current.isHoliday,
       label: input.trim()
     };
-    if(calYearIsInCreation(fiscalYearOfDateStr(dateStr))){
-      // 作成中の新年度：従来どおり下書きへ保存し、「公開する」までは社員に表示しない
-      await setDoc(doc(db,"calendar_days", dateStr), dayData);
-      await markCalYearAsDraft(dateStr);
+    await setDoc(doc(db,"calendar_days", dateStr), dayData);
+    if(publishNow){
+      // この日だけ、通常の「公開する」を待たずにその場で公開スナップショットへ反映する
+      await setDoc(doc(db,"calendar_days_published", dateStr), dayData);
+      // 2026-10-13：年度まとめドキュメントにもこの1日を反映する（版数は下のlastPublishedAtと同じ値）
+      const newVersionLabel = Date.now();
+      await upsertCalBundleOnPublish(fiscalYearOfDateStr(dateStr), [[dateStr, dayData]], newVersionLabel);
+      // この日については下書きと公開版が一致した状態なので、「編集中」への変更は行わない
+      // （他に未公開の変更が残っている場合は、そちらの編集時に既に「編集中」になっているはず）。
+      // ただし、この日が既にpendingDates（未公開一覧）に入っていた場合は、公開済みになった
+      // ので取り除いておく（次回の「公開する」で再度読み書きしないようにするため）。
+      const yearForRemoval = fiscalYearOfDateStr(dateStr);
+      try{
+        // lastPublishedAtも更新する（この即時公開1日分についても、一般社員側のローカル
+        // キャッシュを無効化して再取得させる必要があるため）。
+        await setDoc(doc(db,"calendar_years", String(yearForRemoval)), { pendingDates: arrayRemove(dateStr), lastPublishedAt: DIET.calBundle ? Timestamp.fromMillis(newVersionLabel) : serverTimestamp() }, { merge:true });
+      }catch(e){ /* 失敗しても致命的ではない（次回の公開時に無駄が1日分残るだけ） */ }
     } else {
-      // 公開済みの年度：その場で全員に反映する（2026-10-28 案B）
-      await applyPublishedCalEdit(dateStr, dayData);
+      await markCalYearAsDraft(dateStr);
     }
     document.getElementById("cal-label-modal").classList.remove("show");
   }catch(e){
@@ -10939,7 +10874,7 @@ function recomputeSpPlateTypes(){
 }
 // 「機材」タブ（renderCheckoutTab）を実際に開いた時にだけ、初回に1度だけ購読を始める。
 // ダッシュボードでは使われず、かつ記録が溜まり続ける一方で自動削除も無いコレクションのため、
-// 来客・出張タブを開いた時に始める遅延購読パターンにしている
+// ensureVisitorTargetOfficersListener等と同じ遅延購読パターンにしている
 // （2026年10月、読み取り数の見直しにより対応）。
 let spTxListenerStarted = false;
 function ensureSteelPlateTxListener(){
@@ -10990,7 +10925,6 @@ async function ensureSteelPlateCategoryAndMigrate(){
         label:"敷鉄板", color:"#8B5E3C", mode:"inventory", order:maxOrder+10
       });
       catId = newCatRef.id;
-      rebuildMasterBundleOnce();   // 2026-10-28：まとめにも反映（編集権限者もまとめ方式になったため）
     }
     const oldTypesSnap = await getDocs(collection(db,"steel_plate_types"));
     for(const d of oldTypesSnap.docs){
@@ -11561,7 +11495,6 @@ document.getElementById("sp-type-save-btn")?.addEventListener("click", async ()=
           label:"敷鉄板", color:"#8B5E3C", mode:"inventory", order:maxOrder+10
         });
         catId = newCatRef.id;
-        rebuildMasterBundleOnce();   // 2026-10-28：まとめにも反映
       }
       const nextOrder = spPlateTypesAll.reduce((max,t)=> Math.max(max, t.order??0), 0) + 1;
       await addDoc(collection(db,"equipment"), { name, category: catId, totalCount, unitPricePerDay, order: nextOrder, active: true });
@@ -12208,6 +12141,10 @@ document.getElementById("contract-delete-btn")?.addEventListener("click", async 
    記録するため、Firestore版で発生していた「送信者PCの時計ズレ」「型混在（文字列/
    Timestamp）」の問題はそもそも起こらない。
 ========================================================= */
+// メッセージ本体の保存先。1対1は messages/<会話ID>、グループ（会話IDが g_<グループID>）は groupMessages/<グループID>
+function chatMsgsPath(convId){
+  return convId.startsWith("g_") ? `groupMessages/${convId.slice(2)}` : `messages/${convId}`;
+}
 function chatConversationId(emailA, emailB){
   return [sanitizeEmailForRtdbKey(emailA.toLowerCase()), sanitizeEmailForRtdbKey(emailB.toLowerCase())].sort().join("__");
 }
@@ -12218,6 +12155,13 @@ function initChatListeners(){
     return;
   }
   const myKey = sanitizeEmailForRtdbKey(currentUser.email);
+  // 自分が所属するグループの一覧（「グループ」ボタンから、一覧から消したグループも開き直せるようにするため）
+  if(chatGroupsListUnsub) chatGroupsListUnsub();
+  chatGroupsListUnsub = rtdbOnValue(rtdbRef(rtdb, `userGroups/${myKey}`), snap=>{
+    myChatGroups = snap.val() || {};
+    const gb = document.getElementById("chat-group-btn");
+    if(gb) gb.style.display = Object.keys(myChatGroups).length>0 ? "" : "none";
+  }, (err)=>{ console.error("[チャットグループ一覧取得エラー]", err); });
   if(chatListUnsub) chatListUnsub();
   chatListUnsub = rtdbOnValue(rtdbRef(rtdb, `userChats/${myKey}`), snap=>{
     const val = snap.val() || {};
@@ -12239,6 +12183,18 @@ function initChatListeners(){
 }
 // 一覧の「削除」ボタンから、その会話の全メッセージを削除する（相手側からも見えなくなる）
 async function deleteChatConversation(conv){
+  if(conv.group){
+    // グループは「自分の一覧から消す」だけ（他のメンバーには残る。新着があれば一覧に再び現れる）
+    if(!confirm(`グループ「${chatConvDisplayName(conv)}」を一覧から削除しますか？\n他のメンバーには残ります。新しいメッセージが届くと、また表示されます。`)) return;
+    try{
+      const myKey0 = sanitizeEmailForRtdbKey(currentUser.email);
+      await rtdbRemove(rtdbRef(rtdb, `userChats/${myKey0}/${conv.conversationId}`));
+      toast("一覧から削除しました。");
+    }catch(e){
+      toast("削除に失敗しました。");
+    }
+    return;
+  }
   if(!confirm(`${conv.otherName} さんとの会話を削除しますか？\nメッセージは相手からも見えなくなります。`)) return;
   try{
     const myKey = sanitizeEmailForRtdbKey(currentUser.email);
@@ -12253,6 +12209,10 @@ async function deleteChatConversation(conv){
     toast("削除に失敗しました。");
   }
 }
+// グループ名は管理画面での名前変更が即反映されるよう、所属索引（myChatGroups）を優先して使う
+function chatConvDisplayName(conv){
+  return conv.group ? (myChatGroups[conv.groupId] || conv.otherName || "グループ") : conv.otherName;
+}
 function renderChatConversationList(){
   const body = document.getElementById("chat-conversation-list");
   body.innerHTML = "";
@@ -12263,14 +12223,14 @@ function renderChatConversationList(){
   chatConversations.forEach(conv=>{
     const row = document.createElement("div");
     row.className = "chat-conv-row" + (conv.unread ? " chat-conv-unread" : "");
-    const initial = (conv.otherName||"?").charAt(0);
+    const initial = conv.group ? "👥" : (conv.otherName||"?").charAt(0);
     const timeLabel = conv.lastAt ? formatChatTime(conv.lastAt) : "";
-    const onlineDotHtml = isUserOnline(conv.otherEmail) ? `<span class="online-dot" title="アクティブ"></span>` : "";
+    const onlineDotHtml = (!conv.group && isUserOnline(conv.otherEmail)) ? `<span class="online-dot" title="アクティブ"></span>` : "";
     row.innerHTML = `
       <div class="chat-conv-avatar">${escapeHtml(initial)}${onlineDotHtml}</div>
       <div class="chat-conv-main">
-        <div class="chat-conv-name">${escapeHtml(conv.otherName)}</div>
-        <div class="chat-conv-preview">${escapeHtml(conv.lastText)}</div>
+        <div class="chat-conv-name">${escapeHtml(chatConvDisplayName(conv))}</div>
+        <div class="chat-conv-preview">${conv.group && conv.lastSenderName && conv.lastText ? escapeHtml(conv.lastSenderName)+"：" : ""}${escapeHtml(conv.lastText)}</div>
       </div>
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
         <span class="chat-conv-time">${escapeHtml(timeLabel)}</span>
@@ -12278,7 +12238,10 @@ function renderChatConversationList(){
       </div>
       <button type="button" class="chat-conv-delete-btn" title="この会話を削除">削除</button>
     `;
-    row.addEventListener("click", ()=> openChatThread(conv.otherEmail, conv.otherName));
+    row.addEventListener("click", ()=>{
+      if(conv.group) openChatGroupThread(conv.groupId, chatConvDisplayName(conv));
+      else openChatThread(conv.otherEmail, conv.otherName);
+    });
     row.querySelector(".chat-conv-delete-btn").addEventListener("click", (e)=>{
       e.stopPropagation();
       deleteChatConversation(conv);
@@ -12307,6 +12270,7 @@ function formatChatTime(ts){
 let chatThreadLatestMsgs = []; // 直近に描画したスレッドのメッセージ一覧（画面が見えるようになった時に既読処理をやり直すため保持）
 function stopChatThreadListeners(){
   if(chatThreadUnsub){ chatThreadUnsub(); chatThreadUnsub = null; }
+  if(chatGroupUnsub){ chatGroupUnsub(); chatGroupUnsub = null; }
 }
 // 「今まさにこの画面をユーザーが見ているか」の判定。
 // タブが裏に隠れている（document.hidden）だけでなく、最小化・他のウィンドウの裏に
@@ -12315,6 +12279,7 @@ function isWindowActuallyVisible(){
   return document.visibilityState === "visible" && document.hasFocus();
 }
 function openChatThread(otherEmail, otherName){
+  chatCurrentGroup = null;
   chatCurrentConversationId = chatConversationId(currentUser.email, otherEmail);
   chatCurrentOtherEmail = otherEmail;
   chatCurrentOtherName = otherName;
@@ -12328,6 +12293,47 @@ function openChatThread(otherEmail, otherName){
   // Firestore版のように送信分・受信分を別クエリに分ける必要はなく、会話ノード1本を
   // そのまま監視すればよい（listenerが2本→1本に減っている）。
   chatThreadUnsub = rtdbOnValue(rtdbRef(rtdb, `messages/${chatCurrentConversationId}`), snap=>{
+    const val = snap.val() || {};
+    const msgs = Object.keys(val)
+      .map(id=> Object.assign({ id }, val[id]))
+      .sort((a,b)=> chatTimeMillis(a.createdAt) - chatTimeMillis(b.createdAt));
+    chatThreadLatestMsgs = msgs;
+    renderChatMessages(msgs);
+    markChatMessagesRead(msgs);
+  }, (err)=>{ console.error("[チャットスレッド取得エラー]", err); });
+  setTimeout(()=> document.getElementById("chat-input")?.focus(), 100);
+}
+// グループチャットを開く（2026年11月）。メンバー・グループ名は chatGroups/<id> を監視して常に最新にする。
+// メッセージは messages/g_<id> に1本のノードとして保存され、既読は各メッセージの readBy/<自分のキー> に記録する。
+function openChatGroupThread(groupId, groupNameHint){
+  if(!rtdb || !groupId) return;
+  chatCurrentOtherEmail = null;
+  chatCurrentOtherName = null;
+  chatCurrentGroup = { id: groupId, name: groupNameHint || myChatGroups[groupId] || "グループ", members: {} };
+  chatCurrentConversationId = `g_${groupId}`;
+  const titleEl = document.getElementById("chat-thread-title-text");
+  titleEl.textContent = `👥 ${chatCurrentGroup.name}`;
+  titleEl.title = "";
+  const onlineLabel = document.getElementById("chat-thread-online-label");
+  if(onlineLabel) onlineLabel.style.display = "none";
+  document.getElementById("chat-list-view").style.display = "none";
+  document.getElementById("chat-thread-view").style.display = "block";
+  document.getElementById("chat-messages").innerHTML = "";
+  stopChatThreadListeners();
+  const convId = chatCurrentConversationId;
+  chatGroupUnsub = rtdbOnValue(rtdbRef(rtdb, `chatGroups/${groupId}`), snap=>{
+    const v = snap.val();
+    if(!v){
+      toast("このグループは存在しないか、参加していません。");
+      return;
+    }
+    const members = v.members || {};
+    chatCurrentGroup = { id: groupId, name: v.name || "グループ", members };
+    const names = Object.keys(members).map(k=> members[k].name || members[k].email || k);
+    titleEl.textContent = `👥 ${chatCurrentGroup.name}（${names.length}名）`;
+    titleEl.title = names.join("、");
+  }, (err)=>{ console.error("[チャットグループ情報取得エラー]", err); });
+  chatThreadUnsub = rtdbOnValue(rtdbRef(rtdb, chatMsgsPath(convId)), snap=>{
     const val = snap.val() || {};
     const msgs = Object.keys(val)
       .map(id=> Object.assign({ id }, val[id]))
@@ -12352,7 +12358,15 @@ function renderChatMessages(msgs){
     const row = document.createElement("div");
     row.className = "chat-bubble-row" + (isMine ? " chat-mine" : "");
     const timeLabel = formatChatTime(m.createdAt);
-    const readLabel = (isMine && m.read) ? `<div class="chat-bubble-read">既読</div>` : "";
+    let readLabel = (isMine && m.read) ? `<div class="chat-bubble-read">既読</div>` : "";
+    if(chatCurrentGroup && isMine){
+      // グループ：自分以外のメンバーのうち何人が読んだかを人数で表示する（誰が読んだかは出さない）
+      const myKey1 = sanitizeEmailForRtdbKey(currentUser.email);
+      const readCount = Object.keys(m.readBy || {}).filter(k=> k!==myKey1 && m.readBy[k]).length;
+      readLabel = readCount>0 ? `<div class="chat-bubble-read">既読 ${readCount}</div>` : "";
+    }
+    const senderNameHtml = (chatCurrentGroup && !isMine && m.senderName)
+      ? `<div style="font-size:11px;color:var(--muted);margin:0 0 2px 2px;">${escapeHtml(m.senderName)}</div>` : "";
     const isAttachmentDeleted = !!m.attachmentDeleted;
     const hasPreview = !isAttachmentDeleted && !!m.attachmentUrl; // 画像・PDF（Driveのサムネイルで表示できる）
     const hasGenericFile = !isAttachmentDeleted && !hasPreview && !!m.attachmentFileName; // プレビューできない通常ファイル
@@ -12393,6 +12407,7 @@ function renderChatMessages(msgs){
     row.innerHTML = `
       ${avatarHtml}
       <div class="chat-bubble-wrap">
+        ${senderNameHtml}
         <div class="chat-bubble">${bubbleInner}</div>
         <div class="chat-bubble-time">${escapeHtml(timeLabel)}${readLabel}</div>
       </div>
@@ -12406,6 +12421,20 @@ async function markChatMessagesRead(msgs){
   // 「見ていない」= 未読のままにする。実際に見えるようになったタイミングで
   // （visibilitychange/focus のリスナー経由で）改めて呼び直される。
   if(!isWindowActuallyVisible()) return;
+  if(chatCurrentGroup){
+    // グループ：自分が読んだ印は各メッセージの readBy/<自分のキー> に付ける（1対1の read とは別）
+    const gKey = sanitizeEmailForRtdbKey(currentUser.email);
+    const gUpdates = {};
+    msgs.filter(m=> m.senderEmail!==currentUser.email && !(m.readBy && m.readBy[gKey]))
+        .forEach(m=>{ gUpdates[`${chatMsgsPath(chatCurrentConversationId)}/${m.id}/readBy/${gKey}`] = true; });
+    // 一覧から消してある（一覧側のノードが無い）状態で未読フラグだけ書くと、不完全なノードが作られて
+    // 更新全体が拒否されるため、一覧側のノードがあり未読のときだけ書く
+    const entry = chatConversations.find(c=>c.conversationId===chatCurrentConversationId);
+    if(entry && entry.unread) gUpdates[`userChats/${gKey}/${chatCurrentConversationId}/unread`] = false;
+    if(Object.keys(gUpdates).length===0) return;
+    try{ await rtdbUpdate(rtdbRef(rtdb), gUpdates); }catch(e){ console.error("[チャット既読更新エラー]", e); }
+    return;
+  }
   const toMark = msgs.filter(m=> m.recipientEmail===currentUser.email && !m.read);
   if(toMark.length===0) return;
   const updates = {};
@@ -12428,8 +12457,10 @@ window.addEventListener("focus", retryMarkChatReadIfVisible);
 document.getElementById("chat-back-btn")?.addEventListener("click", ()=>{
   stopChatThreadListeners();
   chatCurrentConversationId = null;
+  chatCurrentGroup = null;
   chatThreadLatestMsgs = [];
   chatLastConvEmail = null; // 手動で一覧に戻った場合は、タブ再訪時に自動で会話を再表示しない
+  chatLastConvGroup = null;
   document.getElementById("chat-thread-view").style.display = "none";
   document.getElementById("chat-list-view").style.display = "block";
   renderChatConversationList();
@@ -12581,7 +12612,11 @@ document.getElementById("chat-file-input")?.addEventListener("change", (e)=>{
 async function sendChatMessage(){
   const input = document.getElementById("chat-input");
   const text = input.value.trim();
-  if(!chatCurrentOtherEmail) return;
+  if(!chatCurrentOtherEmail && !chatCurrentGroup) return;
+  if(chatCurrentGroup && Object.keys(chatCurrentGroup.members||{}).length===0){
+    toast("グループ情報を読み込み中です。少し待ってからもう一度送信してください。");
+    return;
+  }
   const pending = pendingChatAttachment;
   if(!text && !pending) return; // 何も入力・添付されていなければ送信しない
   input.value = "";
@@ -12593,6 +12628,29 @@ async function sendChatMessage(){
   const commitChatMessage = async (msgFields)=>{
     const myEmail = currentUser.email;
     const myKey = sanitizeEmailForRtdbKey(myEmail);
+    if(chatCurrentGroup){
+      // グループ：メッセージは1本、会話一覧（userChats）は全メンバー分を同じ更新で書く（送信者以外は未読に）
+      const g = chatCurrentGroup;
+      const convId = chatCurrentConversationId;
+      const gMsgRef = rtdbPush(rtdbRef(rtdb, chatMsgsPath(convId)));
+      const gMessageId = gMsgRef.key;
+      const gSenderName = myDisplayName();
+      const gUpdates = {};
+      gUpdates[`${chatMsgsPath(convId)}/${gMessageId}`] = Object.assign({
+        senderEmail: myEmail,
+        senderName: gSenderName,
+        createdAt: rtdbServerTimestamp()
+      }, msgFields);
+      Object.keys(g.members).forEach(k=>{
+        gUpdates[`userChats/${k}/${convId}`] = {
+          group: true, groupId: g.id, groupName: g.name, otherName: g.name,
+          lastText: msgFields.text || "", lastAt: rtdbServerTimestamp(),
+          lastSenderEmail: myEmail, lastSenderName: gSenderName, unread: k!==myKey
+        };
+      });
+      await rtdbUpdate(rtdbRef(rtdb), gUpdates);
+      return gMessageId;
+    }
     const otherKey = sanitizeEmailForRtdbKey(chatCurrentOtherEmail);
     const otherEmp = employeesAll.find(e=>(e.email||"").toLowerCase()===chatCurrentOtherEmail.toLowerCase());
     const otherName = otherEmp?.name || chatCurrentOtherEmail;
@@ -12648,7 +12706,7 @@ async function sendChatMessage(){
       const messageId = await commitChatMessage({
         text, attachmentUrl, attachmentFileId: fileId, attachmentFileName: file.name, attachmentKind: kind
       });
-      notifyChatRecipient(chatCurrentConversationId, chatCurrentOtherEmail, myDisplayName(), currentUser.email, messageId);
+      notifyChatTargets(messageId);
     }catch(e){
       console.error("[チャット添付送信エラー]", e);
       toast(`添付ファイルの送信に失敗しました：${e.message || e}`);
@@ -12661,7 +12719,7 @@ async function sendChatMessage(){
     appendOptimisticChatBubble(text);
     try{
       const messageId = await commitChatMessage({ text });
-      notifyChatRecipient(chatCurrentConversationId, chatCurrentOtherEmail, myDisplayName(), currentUser.email, messageId);
+      notifyChatTargets(messageId);
     }catch(e){
       toast("送信に失敗しました。");
       input.value = text;
@@ -12701,7 +12759,7 @@ const CHAT_NOTIFY_SHARED_SECRET = "452003d668f70b5d0534f9f6d053cd6572f796522b0b5
 // ケースが起こり得た（チャット画面を開いて実際に会話しているのに通知が届いてしまう不具合の一因）。
 // onSnapshotでリアルタイムに監視し、既読になった瞬間に即座に反応する方式にすることで、
 // 待ち時間の長さに関わらず、既読が付き次第すぐに通知をキャンセルできるようにする。
-function waitForChatMessageReadOrTimeout(conversationId, messageId, timeoutMs){
+function waitForChatMessageReadOrTimeout(conversationId, messageId, timeoutMs, readSubPath){
   return new Promise(resolve=>{
     let done = false;
     let unsub = null;
@@ -12714,7 +12772,7 @@ function waitForChatMessageReadOrTimeout(conversationId, messageId, timeoutMs){
     };
     const timer = setTimeout(()=> finish(false), timeoutMs);
     try{
-      unsub = rtdbOnValue(rtdbRef(rtdb, `messages/${conversationId}/${messageId}/read`), snap=>{
+      unsub = rtdbOnValue(rtdbRef(rtdb, `${chatMsgsPath(conversationId)}/${messageId}/${readSubPath || "read"}`), snap=>{
         if(snap.val() === true){
           finish(true);
         }
@@ -12732,10 +12790,30 @@ function waitForChatMessageReadOrTimeout(conversationId, messageId, timeoutMs){
 // messageIdが渡された場合、しばらく既読状態をリアルタイム監視し、
 // 既に既読（＝相手がチャット画面を見ていた）であれば、通知を送らずに済ませる
 // （わざわざ画面を見ている人に通知を出す必要はないため）。
-async function notifyChatRecipient(conversationId, recipientEmail, senderName, senderEmail, messageId){
+// 送信先に応じて通知を出し分ける。1対1は従来どおり相手1人、グループは送信者以外の全メンバーへ
+// （メンバーごとに「5秒以内に既読になったら通知しない」判定を行う）。
+function notifyChatTargets(messageId){
+  if(chatCurrentGroup){
+    const g = chatCurrentGroup;
+    const convId = chatCurrentConversationId;
+    const me = myDisplayName();
+    Object.keys(g.members).forEach(k=>{
+      const m = g.members[k];
+      if(!m || !m.email || m.email.toLowerCase()===currentUser.email.toLowerCase()) return;
+      notifyChatRecipient(convId, m.email, `${g.name}｜${me}`, `group:${g.id}`, messageId, {
+        readSubPath: `readBy/${k}`,
+        chatUrl: `${location.origin}${location.pathname}?chatgroup=${encodeURIComponent(g.id)}`
+      });
+    });
+    return;
+  }
+  notifyChatRecipient(chatCurrentConversationId, chatCurrentOtherEmail, myDisplayName(), currentUser.email, messageId);
+}
+async function notifyChatRecipient(conversationId, recipientEmail, senderName, senderEmail, messageId, opts){
+  opts = opts || {};
   if(messageId){
     // 通信状況が悪い環境でも既読処理が間に合うよう、余裕をもって5秒まで待つ。
-    const alreadyRead = await waitForChatMessageReadOrTimeout(conversationId, messageId, 5000);
+    const alreadyRead = await waitForChatMessageReadOrTimeout(conversationId, messageId, 5000, opts.readSubPath);
     if(alreadyRead) return; // 既に既読なら、通知を送らない
   }
   // 2026年9月：一時的に通知からリンクを外す変更を試したが、リンクを渡さなくても
@@ -12745,7 +12823,7 @@ async function notifyChatRecipient(conversationId, recipientEmail, senderName, s
   // notificationclickハンドラでの重複防止で対処済み（OneSignalSDKWorker.js参照）。
   // 併せて、既に画面が開いている場合に「どの相手とのチャットか」を伝えられるよう、
   // senderEmailもWorker経由でOneSignalのdataフィールドに乗せて送る。
-  const chatUrl = `${location.origin}${location.pathname}?chat=${encodeURIComponent(senderEmail)}`;
+  const chatUrl = opts.chatUrl || `${location.origin}${location.pathname}?chat=${encodeURIComponent(senderEmail)}`;
   fetch(CHAT_NOTIFY_WORKER_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -12769,7 +12847,9 @@ async function notifyChatRecipient(conversationId, recipientEmail, senderName, s
    お知らせカードや「お知らせ」タブで確認できる仕組みはそのまま残している。 */
 const NOTICE_PUSH_CHUNK = 200; // Worker側の上限（500人）より小さく、200人ずつに分けて送る
 function noticePushLabelText(){
-  return "プッシュ通知も送る";
+  return isMailOverrideActive()
+    ? "プッシュ通知も送る（現在はテスト設定のため、投稿者本人にのみ届きます）"
+    : "プッシュ通知も送る（通知を許可している端末に届きます）";
 }
 async function sendNoticePush({ kind, targetDepartments, excludedEmails }){
   try{
@@ -12836,6 +12916,31 @@ document.getElementById("chat-input")?.addEventListener("input", (e)=>{
   el.style.height = "auto";
   el.style.height = `${el.scrollHeight}px`;
 });
+// 「グループ」ボタン：自分が所属するグループ（管理画面でシステム管理者が設定）を選んで開く
+document.getElementById("chat-group-btn")?.addEventListener("click", ()=>{
+  const ids = Object.keys(myChatGroups);
+  if(ids.length===0){ toast("所属しているグループはありません。"); return; }
+  const ov = document.createElement("div");
+  ov.className = "modal-overlay show";
+  const box = document.createElement("div");
+  box.className = "modal";
+  box.innerHTML = `<h3>グループを選ぶ</h3><div id="chat-group-pick-list" style="display:flex;flex-direction:column;gap:6px;margin:10px 0;"></div>
+    <div class="row-btns"><button class="btn-ghost" id="chat-group-pick-close" style="border:1px solid var(--line);">閉じる</button></div>`;
+  ov.appendChild(box);
+  document.body.appendChild(ov);
+  const close = ()=> ov.remove();
+  ov.addEventListener("click", (e)=>{ if(e.target===ov) close(); });
+  box.querySelector("#chat-group-pick-close").addEventListener("click", close);
+  const list = box.querySelector("#chat-group-pick-list");
+  ids.sort((a,b)=> String(myChatGroups[a]).localeCompare(String(myChatGroups[b]), "ja")).forEach(id=>{
+    const b = document.createElement("button");
+    b.className = "btn-ghost";
+    b.style.cssText = "border:1px solid var(--line);text-align:left;";
+    b.textContent = `👥 ${myChatGroups[id]}`;
+    b.addEventListener("click", ()=>{ close(); openChatGroupThread(id, myChatGroups[id]); });
+    list.appendChild(b);
+  });
+});
 document.getElementById("chat-new-btn")?.addEventListener("click", async ()=>{
   const emp = await openEmployeePicker();
   if(emp && emp.email !== currentUser.email){
@@ -12876,7 +12981,7 @@ async function cleanupOldChatMessages(){
       const convId = conv.conversationId;
       let snap;
       try{
-        snap = await rtdbGet(rtdbQuery(rtdbRef(rtdb, `messages/${convId}`), rtdbOrderByChild("createdAt"), rtdbEndAt(broadestCutoffMs)));
+        snap = await rtdbGet(rtdbQuery(rtdbRef(rtdb, chatMsgsPath(convId)), rtdbOrderByChild("createdAt"), rtdbEndAt(broadestCutoffMs)));
       }catch(e){ console.error("[チャット自動削除エラー：取得]", convId, e); continue; }
       const val = snap.val() || {};
       const oldIds = Object.keys(val);
@@ -12888,13 +12993,13 @@ async function cleanupOldChatMessages(){
           // 添付を削除し、メッセージ本文自体は残す（アイコン表示に切り替わる）
           try{ await deleteFileFromStorage(data.attachmentFileId); }catch(e){ /* 添付削除に失敗しても続行 */ }
           try{
-            await rtdbUpdate(rtdbRef(rtdb, `messages/${convId}/${id}`), { attachmentUrl: "", attachmentFileId: "", attachmentFileName: "", attachmentDeleted: true });
+            await rtdbUpdate(rtdbRef(rtdb, `${chatMsgsPath(convId)}/${id}`), { attachmentUrl: "", attachmentFileId: "", attachmentFileName: "", attachmentDeleted: true });
           }catch(e){ /* 更新に失敗しても次回また試行される */ }
           continue;
         }
         // 添付を含まない（または既に添付削除済みの）メッセージは、テキストの削除時間が経過していればメッセージごと削除
         if(createdMs < textCutoffMs){
-          try{ await rtdbRemove(rtdbRef(rtdb, `messages/${convId}/${id}`)); }catch(e){ /* 1件失敗しても続行 */ }
+          try{ await rtdbRemove(rtdbRef(rtdb, `${chatMsgsPath(convId)}/${id}`)); }catch(e){ /* 1件失敗しても続行 */ }
         }
       }
       // 会話に残っているメッセージがあるか確認し、①なければ一覧（userChats）からもこの会話を消す、
@@ -12902,9 +13007,25 @@ async function cleanupOldChatMessages(){
       // （自動削除で最後のメッセージ自体が消えた場合、一覧のプレビューが消えたメッセージの
       // ままにならないようにするため）。
       try{
-        const remainSnap = await rtdbGet(rtdbRef(rtdb, `messages/${convId}`));
+        const remainSnap = await rtdbGet(rtdbRef(rtdb, chatMsgsPath(convId)));
         const remainVal = remainSnap.val() || {};
         const remainIds = Object.keys(remainVal);
+        if(conv.group){
+          // グループ：一覧のノードは各メンバーのものなので、自分の分だけ更新する（他のメンバーの分は、
+          // それぞれが開いたときの掃除で更新される。一覧から消してあるメンバーに不完全なノードを作らないため）
+          const gUpd = {};
+          if(remainIds.length===0){
+            gUpd[`userChats/${myKey}/${convId}/lastText`] = "";
+          } else {
+            const lastG = remainIds.map(id=>remainVal[id]).sort((a,b)=> chatTimeMillis(b.createdAt) - chatTimeMillis(a.createdAt))[0];
+            gUpd[`userChats/${myKey}/${convId}/lastText`] = lastG.text || "";
+            gUpd[`userChats/${myKey}/${convId}/lastAt`] = lastG.createdAt;
+            gUpd[`userChats/${myKey}/${convId}/lastSenderEmail`] = lastG.senderEmail;
+            gUpd[`userChats/${myKey}/${convId}/lastSenderName`] = lastG.senderName || "";
+          }
+          await rtdbUpdate(rtdbRef(rtdb), gUpd);
+          continue;
+        }
         const otherKey = sanitizeEmailForRtdbKey(conv.otherEmail);
         if(remainIds.length===0){
           await rtdbUpdate(rtdbRef(rtdb), {
